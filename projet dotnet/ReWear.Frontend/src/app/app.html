@@ -1,0 +1,84 @@
+@if (!isLoggedIn) {
+<div class="login-container">
+  <div class="login-left">
+    <div class="brand">
+      ReWear<span>.</span>
+    </div>
+
+    <div class="hero-content">
+      <span class="tagline">PRE-LOVED. RE-LOVED.</span>
+
+      <h1>
+        Style is<br>
+        better when<br>
+        it's <em>reused.</em>
+      </h1>
+
+      <p>Discover unique pieces. Give fashion a second life.</p>
+    </div>
+
+    <div class="hero-footer">
+      A more sustainable way to dress.
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="mobile-brand">ReWear<span>.</span></div>
+
+      <span class="welcome-label">WELCOME BACK</span>
+      <h2>Sign in to your account</h2>
+      <p class="subtitle">
+        Your next favorite outfit is waiting for you.
+      </p>
+
+      <form (ngSubmit)="login()">
+
+        <label for="email">Email address</label>
+        <input type="email"
+               id="email"
+               name="email"
+               placeholder="name@example.com"
+               [(ngModel)]="email"
+               required>
+
+        <label for="password">Password</label>
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter your password"
+               [(ngModel)]="password"
+               required>
+
+        <div class="form-options">
+          <label class="remember">
+            <input type="checkbox">
+            Remember me
+          </label>
+
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit">Sign In <span>→</span></button>
+
+        <p>{{ message }}</p>
+
+      </form>
+
+      <div class="register-text">
+        New to ReWear?
+        <a href="#">Create an account</a>
+      </div>
+
+      <div class="bottom-note">
+        By continuing, you agree to our Terms & Privacy Policy.
+      </div>
+
+    </div>
+  </div>
+
+</div>
+} @else {
+<router-outlet></router-outlet>
+}

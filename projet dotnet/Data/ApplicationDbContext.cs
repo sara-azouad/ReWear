@@ -26,6 +26,11 @@ namespace projet_dotnet.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // Store UserRole as text instead of numbers
+            modelBuilder.Entity<User>()
+                .Property(u => u.Role)
+                .HasConversion<string>();
+
             // Product - Category
             modelBuilder.Entity<Product>()
                 .HasOne(p => p.Category)
