@@ -1,176 +1,446 @@
-
 <div class="dashboard">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">ReWear<span>.</span></div>
 
-    <div class="sidebar-label">SELLER WORKSPACE</div>
+    <div class="brand">
+      <div class="brand-icon">R</div>
+      <div class="brand-text">
+        <h2>ReWear</h2>
+        <span>SELLER SPACE</span>
+      </div>
+    </div>
+
+    <div class="sidebar-profile">
+      <div class="profile-avatar">S</div>
+      <div class="profile-info">
+        <h3>Seller Account</h3>
+        <p>Product Manager</p>
+      </div>
+    </div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item active">
-        <span>⌂</span> Dashboard
+      <a class="nav-item active" href="javascript:void(0)">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
       </a>
 
-      <a class="nav-item">
-        <span>▤</span> My Products
+      <a class="nav-item" href="#products">
+        <span class="nav-icon">◇</span>
+        <span>My Products</span>
       </a>
 
-      <a class="nav-item">
-        <span>♧</span> Orders
-      </a>
-
-      <a class="nav-item">
-        <span>＋</span> Add Product
-      </a>
-
-      <a class="nav-item">
-        <span>♙</span> My Profile
+      <a class="nav-item" href="#add-product" (click)="openAddForm()">
+        <span class="nav-icon">＋</span>
+        <span>Add Product</span>
       </a>
     </nav>
 
     <div class="sidebar-bottom">
       <div class="sidebar-note">
-        <span>♻</span>
-        <p>Give pre-loved pieces a new home and a new story.</p>
+        <span class="note-icon">✦</span>
+        <p>Give pre-loved pieces a second life.</p>
       </div>
 
-      <a class="nav-item logout" (click)="logout()">
-        <span>↪</span> Log out
-      </a>
+      <button class="logout-button" type="button" (click)="logout()">
+        <span>↪</span>
+        Logout
+      </button>
     </div>
+
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- TOP BAR -->
+    <!-- TOPBAR -->
     <header class="topbar">
-      <div class="page-heading">
-        <span class="eyebrow">SELLER WORKSPACE</span>
-        <h1>Welcome to your store.</h1>
-        <p>Manage your listings and give fashion a second life.</p>
+      <div>
+        <p class="breadcrumb">Workspace / <strong>Dashboard</strong></p>
+        <h2>Seller Dashboard</h2>
       </div>
 
       <div class="topbar-right">
-        <button class="icon-button" aria-label="Notifications">♧</button>
-
-        <div class="profile">
-          <div class="avatar">S</div>
-          <div>
-            <strong>Seller</strong>
-            <small>Store account</small>
-          </div>
+        <div class="seller-status">
+          <span class="status-dot"></span>
+          Seller account
         </div>
+
+        <div class="topbar-avatar">S</div>
       </div>
     </header>
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-tag">YOUR STORE. YOUR STYLE.</span>
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
 
-        <h2>Make room for<br><em>new stories.</em></h2>
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-content">
+          <span class="hero-label">YOUR REWEAR SPACE</span>
 
-        <p>
-          Share the pieces you no longer need and connect them
-          with someone who will love them.
-        </p>
-
-        <button class="hero-button">
-          Add your first product <span>→</span>
-        </button>
-      </div>
-
-      <div class="hero-decoration">
-        <div class="hero-circle">
-          <span>RE</span>
-          <strong>WEAR</strong>
-          <small>SELL WITH PURPOSE</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- STATISTICS -->
-    <section class="content-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">YOUR PERFORMANCE</span>
-          <h2>Store overview</h2>
-          <p>A quick look at your seller activity.</p>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-
-        <div class="stat-card">
-          <div class="stat-icon">▤</div>
-          <span>Total products</span>
-          <h3>—</h3>
-          <small>Products in your store</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">♧</div>
-          <span>Total orders</span>
-          <h3>—</h3>
-          <small>Orders received</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">◇</div>
-          <span>Total sales</span>
-          <h3>—</h3>
-          <small>Your sales revenue</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">♡</div>
-          <span>Favorites</span>
-          <h3>—</h3>
-          <small>People interested in your items</small>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- PRODUCTS -->
-    <section class="content-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">YOUR COLLECTION</span>
-          <h2>Recent products</h2>
-          <p>Keep track of the items you have listed.</p>
-        </div>
-
-        <button class="outline-button">
-          + Add product
-        </button>
-      </div>
-
-      <div class="content-card">
-        <div class="empty-products">
-          <div class="empty-icon">◇</div>
-
-          <h3>Your store is ready for its first item.</h3>
+          <h1>Welcome back, Seller.</h1>
 
           <p>
-            You haven't listed any products yet.
-            Start building your collection and give your items
-            a second life.
+            Manage your collection, add new pieces and give your products
+            a new home.
           </p>
+
+          <button class="hero-button"
+                  type="button"
+                  (click)="openAddForm()">
+            <span>＋</span>
+            Add a new product
+          </button>
         </div>
+
+        <div class="hero-decoration">
+          <div class="decoration-circle circle-one"></div>
+          <div class="decoration-circle circle-two"></div>
+          <div class="decoration-card">
+            <span class="decoration-star">✦</span>
+            <span>REUSE</span>
+            <strong>RELOVE</strong>
+            <span>REWEAR</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATISTICS -->
+      <section class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon products-icon">◇</div>
+          <div>
+            <p>Total Products</p>
+            <h3>{{ products.length }}</h3>
+            <span>Products in your collection</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon category-icon">▤</div>
+          <div>
+            <p>Categories</p>
+            <h3>{{ categories.length }}</h3>
+            <span>Available categories</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon active-icon">✓</div>
+          <div>
+            <p>Account Status</p>
+            <h3 class="status-text">Active</h3>
+            <span>Your seller space is ready</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- MESSAGES -->
+      <div class="message success-message"
+           *ngIf="successMessage">
+        <span>✓</span>
+        {{ successMessage }}
+        <button type="button" (click)="clearMessages()">×</button>
       </div>
 
-    </section>
+      <div class="message error-message"
+           *ngIf="errorMessage">
+        <span>!</span>
+        {{ errorMessage }}
+        <button type="button" (click)="clearMessages()">×</button>
+      </div>
 
-    <!-- FOOTER -->
-    <footer class="dashboard-footer">
-      <span>ReWear<span class="footer-dot">.</span></span>
-      <p>Making fashion more meaningful, one item at a time.</p>
-    </footer>
+      <!-- PRODUCTS SECTION -->
+      <section class="content-section" id="products">
 
+        <div class="section-heading">
+          <div>
+            <span class="section-eyebrow">YOUR COLLECTION</span>
+            <h2>My Products</h2>
+            <p>Keep track of the items you have listed on ReWear.</p>
+          </div>
+
+          <button class="add-product-button"
+                  type="button"
+                  (click)="openAddForm()">
+            <span>＋</span>
+            Add Product
+          </button>
+        </div>
+
+        <!-- LOADING -->
+        <div class="loading-message" *ngIf="loading">
+          <div class="loader"></div>
+          <p>Loading your products...</p>
+        </div>
+
+        <!-- EMPTY PRODUCTS -->
+        <div class="empty-products"
+             *ngIf="!loading && products.length === 0">
+
+          <div class="empty-icon">◇</div>
+
+          <h3>Your collection is waiting</h3>
+
+          <p>
+            You haven't added any products yet. Start selling by adding
+            your first pre-loved item.
+          </p>
+
+          <button type="button"
+                  class="empty-button"
+                  (click)="openAddForm()">
+            Add your first product
+          </button>
+        </div>
+
+        <!-- PRODUCTS GRID -->
+        <div class="products-grid"
+             *ngIf="!loading && products.length > 0">
+
+          <article class="product-card"
+                   *ngFor="let product of products">
+
+            <div class="product-image">
+
+              <img *ngIf="product.imageUrl"
+                   [src]="product.imageUrl"
+                   [alt]="product.title"
+                   (error)="product.imageUrl = ''">
+
+              <div class="image-placeholder"
+                   *ngIf="!product.imageUrl">
+                <span>◇</span>
+                <small>REWEAR</small>
+              </div>
+
+              <span class="product-condition">
+                {{ product.condition || 'Pre-loved' }}
+              </span>
+            </div>
+
+            <div class="product-info">
+
+              <div class="product-category">
+                {{ product.category?.name || product.categoryName || 'Fashion' }}
+              </div>
+
+              <h3>{{ product.title }}</h3>
+
+              <p class="product-description">
+                {{ product.description }}
+              </p>
+
+              <div class="product-details">
+                <span class="product-size">
+                  Size: {{ product.size }}
+                </span>
+
+                <strong class="product-price">
+                  {{ product.price | number:'1.2-2' }} MAD
+                </strong>
+              </div>
+
+              <div class="product-actions">
+                <button class="edit-button"
+                        type="button"
+                        (click)="openEditForm(product)">
+                  Edit
+                </button>
+
+                <button class="delete-button"
+                        type="button"
+                        (click)="deleteProduct(product)">
+                  Delete
+                </button>
+              </div>
+
+            </div>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="dashboard-footer">
+        <p>© 2026 ReWear. Give fashion a second life.</p>
+        <span>Reuse. Relove. Rewear.</span>
+      </footer>
+
+    </div>
   </main>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div class="modal-overlay"
+       *ngIf="showProductForm"
+       (click)="closeProductForm()">
+
+    <div class="product-modal"
+         (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="section-eyebrow">
+            PRODUCT MANAGEMENT
+          </span>
+
+          <h2>
+            {{ isEditing ? 'Edit Product' : 'Add New Product' }}
+          </h2>
+
+          <p>
+            {{
+ isEditing
+              ? 'Update the information about your item.'
+              : 'Fill in the details to add an item to your collection.'
+            }}
+          </p>
+        </div>
+
+        <button class="close-modal"
+                type="button"
+                (click)="closeProductForm()">
+          ×
+        </button>
+      </div>
+
+      <form class="product-form"
+            (ngSubmit)="saveProduct()">
+
+        <div class="form-group">
+          <label for="title">Product title *</label>
+
+          <input id="title"
+                 type="text"
+                 name="title"
+                 [(ngModel)]="productForm.title"
+                 placeholder="Example: Vintage denim jacket"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description *</label>
+
+          <textarea id="description"
+                    name="description"
+                    [(ngModel)]="productForm.description"
+                    placeholder="Describe your product..."
+                    rows="4"
+                    required>
+          </textarea>
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="price">Price (MAD) *</label>
+
+            <input id="price"
+                   type="number"
+                   name="price"
+                   [(ngModel)]="productForm.price"
+                   placeholder="0.00"
+                   min="0.01"
+                   step="0.01"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label for="size">Size *</label>
+
+            <input id="size"
+                   type="text"
+                   name="size"
+                   [(ngModel)]="productForm.size"
+                   placeholder="S, M, L, XL..."
+                   required>
+          </div>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="condition">Condition *</label>
+
+            <select id="condition"
+                    name="condition"
+                    [(ngModel)]="productForm.condition"
+                    required>
+
+              <option value="" disabled>Select condition</option>
+              <option value="New">New</option>
+              <option value="Like New">Like New</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category *</label>
+
+            <select id="category"
+                    name="categoryId"
+                    [(ngModel)]="productForm.categoryId"
+                    required>
+
+              <option [ngValue]="null" disabled>
+                Select category
+              </option>
+
+              <option *ngFor="let category of categories"
+                      [ngValue]="category.id">
+
+                {{ category.name }}
+
+              </option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label for="imageUrl">Product image URL</label>
+
+          <input id="imageUrl"
+                 type="url"
+                 name="imageUrl"
+                 [(ngModel)]="productForm.imageUrl"
+                 placeholder="https://example.com/image.jpg">
+
+          <small>Paste a link to your product image.</small>
+        </div>
+
+        <div class="modal-actions">
+
+          <button type="button"
+                  class="cancel-button"
+                  (click)="closeProductForm()">
+            Cancel
+          </button>
+
+          <button type="submit"
+                  class="save-button"
+                  [disabled]="saving">
+
+            {{
+ saving
+              ? 'Saving...'
+              : (isEditing ? 'Save Changes' : 'Add Product')
+            }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
 </div>
