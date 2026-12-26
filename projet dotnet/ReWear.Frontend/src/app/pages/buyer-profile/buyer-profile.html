@@ -1,0 +1,114 @@
+
+<div class="dashboard-container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h2>ReWear</h2>
+      <span>SECOND HAND MARKETPLACE</span>
+    </div>
+
+    <nav>
+      <a routerLink="/buyer-dashboard">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a routerLink="/buyer-favorites">
+        <span>♡</span> My Favorites
+      </a>
+
+      <a routerLink="/buyer-orders">
+        <span>▤</span> My Orders
+      </a>
+
+      <a routerLink="/buyer-profile" class="active">
+        <span>♙</span> My Profile
+      </a>
+    </nav>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="top-header">
+      <div>
+        <h1>My Profile</h1>
+        <p>Manage your personal information</p>
+      </div>
+
+      <button class="back-btn" (click)="goBack()">
+        Back to Dashboard
+      </button>
+    </header>
+
+    <div class="profile-card">
+
+      <div class="profile-heading">
+        <div class="avatar">
+          {{ profile.fullName ? profile.fullName.charAt(0).toUpperCase() : 'U' }}
+        </div>
+
+        <div>
+          <h2>{{ profile.fullName || 'Buyer' }}</h2>
+          <p>Buyer Account</p>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="message">
+        Loading profile...
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="success-message">
+        {{ successMessage }}
+      </div>
+
+      <form *ngIf="!loading" (ngSubmit)="updateProfile()">
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text"
+                 name="fullName"
+                 [(ngModel)]="profile.fullName"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email"
+                 name="email"
+                 [(ngModel)]="profile.email"
+                 required>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel"
+                 name="phone"
+                 [(ngModel)]="profile.phone">
+        </div>
+
+        <div class="form-group">
+          <label>Member Since</label>
+          <input type="text"
+                 [value]="profile.createdAt ? (profile.createdAt | date:'longDate') : 'Not available'"
+                 disabled>
+        </div>
+
+        <button type="submit" class="save-btn" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+        </button>
+
+      </form>
+
+    </div>
+
+  </main>
+</div>

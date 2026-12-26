@@ -3,26 +3,28 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">
-      ReWear<span>.</span>
-    </div>
-
+    <div class="brand">ReWear<span>.</span></div>
     <div class="sidebar-label">WORKSPACE</div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item active">
+      <a class="nav-item active" routerLink="/buyer-dashboard">
         <span>⌂</span> Dashboard
       </a>
 
-      <a class="nav-item">
+      <a class="nav-item" routerLink="/buyer-cart">
+        <span>🛒</span> My Cart
+        <span class="cart-badge">{{ cartCount }}</span>
+      </a>
+
+      <a class="nav-item" routerLink="/buyer-favorites">
         <span>♡</span> My Favorites
       </a>
 
-      <a class="nav-item">
+      <a class="nav-item" routerLink="/buyer-orders">
         <span>▤</span> My Orders
       </a>
 
-      <a class="nav-item">
+      <a class="nav-item" routerLink="/buyer-profile">
         <span>♙</span> My Profile
       </a>
     </nav>
@@ -51,6 +53,11 @@
       </div>
 
       <div class="topbar-right">
+        <button class="cart-top-button" (click)="goToCart()">
+          🛒 My Cart
+          <span>{{ cartCount }}</span>
+        </button>
+
         <button class="icon-button" aria-label="Notifications">♧</button>
 
         <div class="profile">
@@ -63,22 +70,24 @@
       </div>
     </header>
 
+    <!-- SUCCESS MESSAGE -->
+    <div class="success-message" *ngIf="successMessage">
+      ✓ {{ successMessage }}
+    </div>
+
     <!-- HERO -->
     <section class="hero">
       <div class="hero-content">
         <span class="hero-tag">PRE-LOVED. RE-LOVED.</span>
 
-        <h2>
-          Good style.<br>
-          <em>Better choices.</em>
-        </h2>
+        <h2>Good style.<br><em>Better choices.</em></h2>
 
         <p>
           Find unique pieces, rediscover timeless styles
           and give clothes a new story.
         </p>
 
-        <button class="hero-button">
+        <button class="hero-button" (click)="selectCategory('All')">
           Explore collection <span>→</span>
         </button>
       </div>
@@ -94,7 +103,6 @@
 
     <!-- CATEGORIES -->
     <section class="content-section">
-
       <div class="section-heading">
         <div>
           <span class="eyebrow">FIND YOUR STYLE</span>
@@ -102,32 +110,32 @@
           <p>A little something for every style.</p>
         </div>
 
-        <a class="text-link">
+        <a class="text-link" (click)="selectCategory('All')">
           View all <span>→</span>
         </a>
       </div>
 
       <div class="category-grid">
 
-        <div class="category-card">
+        <div class="category-card" (click)="selectCategory('Clothing')">
           <div class="category-icon">♧</div>
           <h3>Clothing</h3>
           <span>Discover clothing</span>
         </div>
 
-        <div class="category-card">
+        <div class="category-card" (click)="selectCategory('Shoes')">
           <div class="category-icon">♧</div>
           <h3>Shoes</h3>
           <span>Find your pair</span>
         </div>
 
-        <div class="category-card">
+        <div class="category-card" (click)="selectCategory('Bags')">
           <div class="category-icon">◇</div>
           <h3>Bags</h3>
           <span>Carry it differently</span>
         </div>
 
-        <div class="category-card">
+        <div class="category-card" (click)="selectCategory('Accessories')">
           <div class="category-icon">✧</div>
           <h3>Accessories</h3>
           <span>Complete your look</span>
@@ -147,26 +155,96 @@
         </div>
       </div>
 
-      <div class="empty-products">
-        <div class="empty-icon">♡</div>
+      <!-- SEARCH -->
+      <div class="product-filters">
+        <input type="text"
+               placeholder="Search products..."
+               [(ngModel)]="searchTerm"
+               (ngModelChange)="filterProducts()">
 
-        <h3>Your next favorite is waiting.</h3>
+        <select [(ngModel)]="selectedCategory"
+                (ngModelChange)="filterProducts()">
 
-        <p>
-          There are no products available yet.
-          Check back soon when sellers add their items!
-        </p>
+          <option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
       </div>
 
+      <!-- LOADING -->
+      <div *ngIf="loading" class="empty-products">
+        <h3>Loading products...</h3>
+      </div>
+
+      <!-- ERROR -->
+      <div *ngIf="errorMessage" class="empty-products">
+        <h3>{{ errorMessage }}</h3>
+        <button (click)="loadProducts()">Try again</button>
+      </div>
+
+      <!-- NO PRODUCTS -->
+      <div *ngIf="!loading && !errorMessage && filteredProducts.length === 0"
+           class="empty-products">
+
+        <h3>No products found.</h3>
+        <p>Try another search or category.</p>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="product-grid"
+           *ngIf="!loading && !errorMessage && filteredProducts.length > 0">
+
+        <article class="product-card" *ngFor="let product of filteredProducts">
+
+          <div class="product-image">
+            <img [src]="product.imageUrl" [alt]="product.title">
+
+            <span class="product-condition">
+              {{ product.condition }}
+            </span>
+          </div>
+
+          <div class="product-info">
+
+            <span class="product-category">
+              {{ product.category }}
+            </span>
+
+            <h3>{{ product.title }}</h3>
+
+            <p class="product-description">
+              {{ product.description }}
+            </p>
+
+            <div class="product-details">
+              <span>Size: {{ product.size }}</span>
+              <strong>{{ product.price }} DH</strong>
+            </div>
+
+            <p class="product-seller">
+              Sold by {{ product.sellerName }}
+            </p>
+
+            <button class="view-product-button"
+                    (click)="viewProduct(product)">
+              View details →
+            </button>
+
+            <button class="add-cart-button"
+                    (click)="addToCart(product)">
+              + Add to Cart
+            </button>
+
+          </div>
+        </article>
+
+      </div>
     </section>
 
     <!-- FOOTER -->
     <footer class="dashboard-footer">
       <span>ReWear<span class="footer-dot">.</span></span>
-
-      <p>
-        Making fashion more meaningful, one item at a time.
-      </p>
+      <p>Making fashion more meaningful, one item at a time.</p>
     </footer>
 
   </main>

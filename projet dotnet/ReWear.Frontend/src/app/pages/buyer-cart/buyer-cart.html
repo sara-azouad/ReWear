@@ -1,0 +1,135 @@
+
+<div class="cart-page">
+
+  <!-- HEADER -->
+  <header class="cart-header">
+    <a routerLink="/buyer-dashboard" class="brand">
+      ReWear<span>.</span>
+    </a>
+
+    <a routerLink="/buyer-dashboard" class="back-link">
+      ← Continue shopping
+    </a>
+  </header>
+
+  <main class="cart-container">
+
+    <!-- PAGE TITLE -->
+    <div class="page-title">
+      <span class="eyebrow">YOUR SHOPPING SPACE</span>
+      <h1>My Shopping Cart</h1>
+      <p>Review your selected pieces before checkout.</p>
+    </div>
+
+    <div class="cart-layout">
+
+      <!-- CART ITEMS -->
+      <section class="cart-items">
+
+        <!-- EMPTY CART -->
+        <div class="cart-empty" *ngIf="cartItems.length === 0">
+          <div class="empty-icon">🛒</div>
+
+          <h2>Your cart is empty</h2>
+
+          <p>
+            Discover something special from our community.
+          </p>
+
+          <button (click)="continueShopping()">
+            Explore products →
+          </button>
+        </div>
+
+        <!-- PRODUCT LIST -->
+        <article class="cart-item"
+                 *ngFor="let item of cartItems">
+
+          <div class="item-image">
+            <img [src]="item.imageUrl"
+                 [alt]="item.title">
+          </div>
+
+          <div class="item-details">
+
+            <span class="item-condition">
+              {{ item.condition }}
+            </span>
+
+            <h3>{{ item.title }}</h3>
+
+            <p>
+              Size: {{ item.size }}
+            </p>
+
+            <p class="seller">
+              Sold by {{ item.sellerName }}
+            </p>
+
+            <!-- SECOND-HAND PRODUCTS: ONE UNIT -->
+            <div class="quantity-control">
+              <span>Quantity: 1</span>
+            </div>
+
+          </div>
+
+          <!-- PRODUCT ACTIONS -->
+          <div class="item-actions">
+
+            <strong>{{ item.price }} DH</strong>
+
+            <button class="remove-button"
+                    (click)="removeItem(item.productId)">
+              Remove
+            </button>
+
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- ORDER SUMMARY -->
+      <aside class="cart-summary"
+             *ngIf="cartItems.length > 0">
+
+        <h2>Order Summary</h2>
+
+        <div class="summary-line">
+          <span>Items</span>
+          <strong>{{ cartItems.length }}</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Subtotal</span>
+          <strong>{{ total }} DH</strong>
+        </div>
+
+        <div class="summary-line">
+          <span>Delivery</span>
+          <strong>To be confirmed</strong>
+        </div>
+
+        <div class="summary-divider"></div>
+
+        <div class="summary-total">
+          <span>Total</span>
+          <strong>{{ total }} DH</strong>
+        </div>
+
+        <button class="checkout-button"
+                (click)="checkout()">
+          Proceed to Checkout →
+        </button>
+
+        <p class="secure-note">
+          ♻ Thank you for giving fashion a second life.
+        </p>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+</div>
