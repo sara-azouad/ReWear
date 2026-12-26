@@ -2,7 +2,6 @@
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-
     <div class="brand">
       <div class="brand-icon">R</div>
       <div class="brand-text">
@@ -11,436 +10,471 @@
       </div>
     </div>
 
-    <div class="sidebar-profile">
-      <div class="profile-avatar">S</div>
-      <div class="profile-info">
-        <h3>Seller Account</h3>
-        <p>Product Manager</p>
-      </div>
-    </div>
-
     <nav class="sidebar-nav">
-      <a class="nav-item active" href="javascript:void(0)">
-        <span class="nav-icon">▦</span>
-        <span>Dashboard</span>
-      </a>
-
-      <a class="nav-item" href="#products">
-        <span class="nav-icon">◇</span>
-        <span>My Products</span>
-      </a>
-
-      <a class="nav-item" href="#add-product" (click)="openAddForm()">
-        <span class="nav-icon">＋</span>
-        <span>Add Product</span>
-      </a>
+      <button type="button"
+              class="nav-item"
+              *ngFor="let tab of tabs"
+              [class.active]="activeTab === tab.id"
+              [attr.aria-label]="tab.label"
+              [title]="tab.label"
+              (click)="selectTab(tab.id)">
+        <span class="nav-icon">{{ tab.icon }}</span>
+        <span class="nav-label">{{ tab.label }}</span>
+        <span class="nav-count" *ngIf="tab.id === 'notifications' && notificationCount > 0">
+          {{ notificationCount }}
+        </span>
+      </button>
     </nav>
 
-    <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <span class="note-icon">✦</span>
-        <p>Give pre-loved pieces a second life.</p>
-      </div>
-
-      <button class="logout-button" type="button" (click)="logout()">
-        <span>↪</span>
-        Logout
-      </button>
-    </div>
-
+    <button type="button" class="nav-item logout-btn" aria-label="Logout" title="Logout" (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span class="nav-label">Logout</span>
+    </button>
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- TOPBAR -->
-    <header class="topbar">
+    <header class="page-header">
       <div>
-        <p class="breadcrumb">Workspace / <strong>Dashboard</strong></p>
-        <h2>Seller Dashboard</h2>
+        <h1>{{ activeTab === 'overview' ? 'Welcome back, ' + (profile.fullName || 'Seller') : currentTab.label }}</h1>
+        <p>{{ currentTab.subtitle }}</p>
       </div>
-
-      <div class="topbar-right">
-        <div class="seller-status">
-          <span class="status-dot"></span>
-          Seller account
-        </div>
-
-        <div class="topbar-avatar">S</div>
-      </div>
+      <button type="button" class="primary-btn"
+              *ngIf="activeTab === 'overview' || activeTab === 'products'"
+              (click)="openAddForm()">
+        ＋ Add Product
+      </button>
     </header>
 
-    <!-- PAGE CONTENT -->
-    <div class="page-content">
+    <div class="alert error-alert" role="alert" *ngIf="error">{{ error }}</div>
 
-      <!-- HERO -->
-      <section class="hero">
-        <div class="hero-content">
-          <span class="hero-label">YOUR REWEAR SPACE</span>
-
-          <h1>Welcome back, Seller.</h1>
-
-          <p>
-            Manage your collection, add new pieces and give your products
-            a new home.
-          </p>
-
-          <button class="hero-button"
-                  type="button"
-                  (click)="openAddForm()">
-            <span>＋</span>
-            Add a new product
-          </button>
-        </div>
-
-        <div class="hero-decoration">
-          <div class="decoration-circle circle-one"></div>
-          <div class="decoration-circle circle-two"></div>
-          <div class="decoration-card">
-            <span class="decoration-star">✦</span>
-            <span>REUSE</span>
-            <strong>RELOVE</strong>
-            <span>REWEAR</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- STATISTICS -->
-      <section class="stats-grid">
-
-        <div class="stat-card">
-          <div class="stat-icon products-icon">◇</div>
-          <div>
-            <p>Total Products</p>
-            <h3>{{ products.length }}</h3>
-            <span>Products in your collection</span>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon category-icon">▤</div>
-          <div>
-            <p>Categories</p>
-            <h3>{{ categories.length }}</h3>
-            <span>Available categories</span>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon active-icon">✓</div>
-          <div>
-            <p>Account Status</p>
-            <h3 class="status-text">Active</h3>
-            <span>Your seller space is ready</span>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- MESSAGES -->
-      <div class="message success-message"
-           *ngIf="successMessage">
-        <span>✓</span>
-        {{ successMessage }}
-        <button type="button" (click)="clearMessages()">×</button>
+    <!-- ORDER LOADING / ERROR (shared by the order-based tabs) -->
+    <ng-container *ngIf="activeTab === 'overview' || activeTab === 'orders' || activeTab === 'sales' || activeTab === 'notifications'">
+      <div class="panel muted-panel" *ngIf="ordersLoading">Loading your orders...</div>
+      <div class="alert error-alert" *ngIf="!ordersLoading && orderErrorMessage">
+        {{ orderErrorMessage }}
+        <button type="button" class="link-btn" (click)="loadOrders()">Try again</button>
       </div>
+    </ng-container>
 
-      <div class="message error-message"
-           *ngIf="errorMessage">
-        <span>!</span>
-        {{ errorMessage }}
-        <button type="button" (click)="clearMessages()">×</button>
-      </div>
-
-      <!-- PRODUCTS SECTION -->
-      <section class="content-section" id="products">
-
-        <div class="section-heading">
-          <div>
-            <span class="section-eyebrow">YOUR COLLECTION</span>
-            <h2>My Products</h2>
-            <p>Keep track of the items you have listed on ReWear.</p>
-          </div>
-
-          <button class="add-product-button"
-                  type="button"
-                  (click)="openAddForm()">
-            <span>＋</span>
-            Add Product
-          </button>
-        </div>
-
-        <!-- LOADING -->
-        <div class="loading-message" *ngIf="loading">
-          <div class="loader"></div>
-          <p>Loading your products...</p>
-        </div>
-
-        <!-- EMPTY PRODUCTS -->
-        <div class="empty-products"
-             *ngIf="!loading && products.length === 0">
-
-          <div class="empty-icon">◇</div>
-
-          <h3>Your collection is waiting</h3>
-
-          <p>
-            You haven't added any products yet. Start selling by adding
-            your first pre-loved item.
-          </p>
-
-          <button type="button"
-                  class="empty-button"
-                  (click)="openAddForm()">
-            Add your first product
-          </button>
-        </div>
-
-        <!-- PRODUCTS GRID -->
-        <div class="products-grid"
-             *ngIf="!loading && products.length > 0">
-
-          <article class="product-card"
-                   *ngFor="let product of products">
-
-            <div class="product-image">
-
-              <img *ngIf="product.imageUrl"
-                   [src]="product.imageUrl"
-                   [alt]="product.title"
-                   (error)="product.imageUrl = ''">
-
-              <div class="image-placeholder"
-                   *ngIf="!product.imageUrl">
-                <span>◇</span>
-                <small>REWEAR</small>
-              </div>
-
-              <span class="product-condition">
-                {{ product.condition || 'Pre-loved' }}
-              </span>
-            </div>
-
-            <div class="product-info">
-
-              <div class="product-category">
-                {{ product.category?.name || product.categoryName || 'Fashion' }}
-              </div>
-
-              <h3>{{ product.title }}</h3>
-
-              <p class="product-description">
-                {{ product.description }}
-              </p>
-
-              <div class="product-details">
-                <span class="product-size">
-                  Size: {{ product.size }}
-                </span>
-
-                <strong class="product-price">
-                  {{ product.price | number:'1.2-2' }} MAD
-                </strong>
-              </div>
-
-              <div class="product-actions">
-                <button class="edit-button"
-                        type="button"
-                        (click)="openEditForm(product)">
-                  Edit
-                </button>
-
-                <button class="delete-button"
-                        type="button"
-                        (click)="deleteProduct(product)">
-                  Delete
-                </button>
-              </div>
-
-            </div>
-          </article>
-
-        </div>
-
-      </section>
-
-      <!-- FOOTER -->
-      <footer class="dashboard-footer">
-        <p>© 2026 ReWear. Give fashion a second life.</p>
-        <span>Reuse. Relove. Rewear.</span>
-      </footer>
-
-    </div>
-  </main>
-
-  <!-- ADD / EDIT PRODUCT MODAL -->
-  <div class="modal-overlay"
-       *ngIf="showProductForm"
-       (click)="closeProductForm()">
-
-    <div class="product-modal"
-         (click)="$event.stopPropagation()">
-
-      <div class="modal-header">
-        <div>
-          <span class="section-eyebrow">
-            PRODUCT MANAGEMENT
-          </span>
-
-          <h2>
-            {{ isEditing ? 'Edit Product' : 'Add New Product' }}
-          </h2>
-
-          <p>
-            {{
- isEditing
-              ? 'Update the information about your item.'
-              : 'Fill in the details to add an item to your collection.'
-            }}
-          </p>
-        </div>
-
-        <button class="close-modal"
-                type="button"
-                (click)="closeProductForm()">
-          ×
+    <!-- ========== DASHBOARD ========== -->
+    <ng-container *ngIf="activeTab === 'overview'">
+      <div class="stats-grid">
+        <button type="button" class="stat-card" (click)="selectTab('products')">
+          <span>Products</span>
+          <strong>{{ totalProducts }}</strong>
+          <small>{{ activeProducts }} available</small>
+        </button>
+        <button type="button" class="stat-card" (click)="selectTab('orders')">
+          <span>Orders</span>
+          <strong>{{ totalOrders }}</strong>
+          <small>{{ completedOrders }} delivered</small>
+        </button>
+        <button type="button" class="stat-card" (click)="selectTab('orders'); orderFilter = 'Pending'">
+          <span>Pending</span>
+          <strong>{{ pendingOrders }}</strong>
+          <small>Awaiting your reply</small>
+        </button>
+        <button type="button" class="stat-card highlight" (click)="selectTab('sales')">
+          <span>Revenue</span>
+          <strong>{{ totalRevenue | number:'1.2-2' }} MAD</strong>
+          <small>From delivered orders</small>
         </button>
       </div>
 
-      <form class="product-form"
-            (ngSubmit)="saveProduct()">
-
-        <div class="form-group">
-          <label for="title">Product title *</label>
-
-          <input id="title"
-                 type="text"
-                 name="title"
-                 [(ngModel)]="productForm.title"
-                 placeholder="Example: Vintage denim jacket"
-                 required>
+      <section class="panel" *ngIf="!ordersLoading && !orderErrorMessage">
+        <div class="panel-heading">
+          <h2>Recent Orders</h2>
+          <button type="button" class="link-btn" (click)="selectTab('orders'); orderFilter = 'All'">View all</button>
         </div>
-
-        <div class="form-group">
-          <label for="description">Description *</label>
-
-          <textarea id="description"
-                    name="description"
-                    [(ngModel)]="productForm.description"
-                    placeholder="Describe your product..."
-                    rows="4"
-                    required>
-          </textarea>
-        </div>
-
-        <div class="form-row">
-
-          <div class="form-group">
-            <label for="price">Price (MAD) *</label>
-
-            <input id="price"
-                   type="number"
-                   name="price"
-                   [(ngModel)]="productForm.price"
-                   placeholder="0.00"
-                   min="0.01"
-                   step="0.01"
-                   required>
+        <p class="muted" *ngIf="orders.length === 0">No orders yet.</p>
+        <div class="list-row" *ngFor="let order of recentOrders.slice(0, 5)">
+          <div>
+            <strong>#{{ order.orderId }} · {{ order.buyerName }}</strong>
+            <small>{{ order.orderDate | date:'mediumDate' }}</small>
           </div>
+          <span class="amount">{{ order.totalAmount | number:'1.2-2' }} MAD</span>
+          <span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
+        </div>
+      </section>
+    </ng-container>
 
-          <div class="form-group">
-            <label for="size">Size *</label>
+    <!-- ========== PRODUCTS ========== -->
+    <ng-container *ngIf="activeTab === 'products'">
+      <div class="toolbar" *ngIf="products.length > 0">
+        <input type="search" class="control search" aria-label="Search products"
+               placeholder="Search by title..." [(ngModel)]="productSearch" />
+        <select class="control" aria-label="Filter by category" [(ngModel)]="categoryFilter">
+          <option [ngValue]="null">All categories</option>
+          <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+        </select>
+      </div>
 
-            <input id="size"
-                   type="text"
-                   name="size"
-                   [(ngModel)]="productForm.size"
-                   placeholder="S, M, L, XL..."
-                   required>
+      <div class="panel muted-panel" *ngIf="loading">Loading your products...</div>
+
+      <div class="panel muted-panel" *ngIf="!loading && products.length === 0">
+        <h3>No products yet</h3>
+        <p>Start your collection by adding your first product.</p>
+        <button type="button" class="primary-btn" (click)="openAddForm()">Add Your First Product</button>
+      </div>
+
+      <div class="panel muted-panel" *ngIf="!loading && products.length > 0 && filteredProducts.length === 0">
+        No products match your search.
+      </div>
+
+      <div class="products-grid" *ngIf="!loading && filteredProducts.length > 0">
+        <article class="product-card" *ngFor="let product of filteredProducts">
+          <div class="product-image">
+            <img *ngIf="product.imageUrl" [src]="product.imageUrl" [alt]="product.title" />
+            <div class="image-placeholder" *ngIf="!product.imageUrl">ReWear</div>
+            <span class="product-tag">{{ product.condition }}</span>
+            <span class="product-tag unavailable" *ngIf="product.isAvailable === false">Unavailable</span>
           </div>
+          <div class="product-details">
+            <small>{{ product.category?.name || 'Product' }} · Size {{ product.size }}</small>
+            <h3>{{ product.title }}</h3>
+            <p>{{ product.description }}</p>
+            <strong class="price">{{ product.price | number:'1.2-2' }} MAD</strong>
+            <div class="product-actions">
+              <button type="button" class="secondary-btn" (click)="openEditForm(product)">Edit</button>
+              <button type="button" class="danger-btn" (click)="deleteProduct(product)">Delete</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </ng-container>
 
+    <!-- ========== ORDERS ========== -->
+    <ng-container *ngIf="activeTab === 'orders' && !ordersLoading && !orderErrorMessage">
+      <div class="toolbar">
+        <button type="button" class="chip" [class.active]="orderFilter === 'All'" (click)="orderFilter = 'All'">
+          All ({{ totalOrders }})
+        </button>
+        <button type="button" class="chip" *ngFor="let status of orderStatuses"
+                [class.active]="orderFilter === status" (click)="orderFilter = status">
+          {{ status }} ({{ countByStatus(status) }})
+        </button>
+      </div>
+
+      <div class="panel muted-panel" *ngIf="filteredOrders.length === 0">No orders to show.</div>
+
+      <article class="panel order-card" *ngFor="let order of filteredOrders">
+        <div class="panel-heading">
+          <div>
+            <h3>Order #{{ order.orderId }}</h3>
+            <small>{{ order.orderDate | date:'mediumDate' }} · {{ order.buyerName }} · {{ order.buyerEmail }}</small>
+          </div>
+          <span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
         </div>
 
-        <div class="form-row">
+        <div class="list-row" *ngFor="let item of order.items">
+          <div class="item-image">
+            <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.productTitle" />
+            <span *ngIf="!item.imageUrl">R</span>
+          </div>
+          <div>
+            <strong>{{ item.productTitle }}</strong>
+            <small>Quantity: {{ item.quantity }}</small>
+          </div>
+          <span class="amount">{{ item.unitPrice * item.quantity | number:'1.2-2' }} MAD</span>
+        </div>
 
-          <div class="form-group">
-            <label for="condition">Condition *</label>
-
-            <select id="condition"
-                    name="condition"
-                    [(ngModel)]="productForm.condition"
-                    required>
-
-              <option value="" disabled>Select condition</option>
-              <option value="New">New</option>
-              <option value="Like New">Like New</option>
-              <option value="Good">Good</option>
-              <option value="Fair">Fair</option>
-
+        <div class="order-footer">
+          <div>Total: <strong class="price">{{ order.totalAmount | number:'1.2-2' }} MAD</strong></div>
+          <label>
+            {{ updatingOrderId === order.orderId ? 'Updating...' : 'Status' }}
+            <select class="control" [(ngModel)]="order.newStatus"
+                    (change)="updateOrderStatus(order)"
+                    [disabled]="updatingOrderId !== null">
+              <option *ngFor="let status of orderStatuses" [value]="status">{{ status }}</option>
             </select>
+          </label>
+        </div>
+      </article>
+    </ng-container>
+
+    <!-- ========== SALES ========== -->
+    <ng-container *ngIf="activeTab === 'sales' && !ordersLoading && !orderErrorMessage">
+      <div class="stats-grid">
+        <div class="stat-card highlight">
+          <span>Total Revenue</span>
+          <strong>{{ totalRevenue | number:'1.2-2' }} MAD</strong>
+          <small>From delivered orders</small>
+        </div>
+        <div class="stat-card">
+          <span>Average Order Value</span>
+          <strong>{{ averageOrderValue | number:'1.2-2' }} MAD</strong>
+          <small>Per delivered order</small>
+        </div>
+        <div class="stat-card">
+          <span>Completed Orders</span>
+          <strong>{{ completedOrders }}</strong>
+          <small>Successfully delivered</small>
+        </div>
+        <div class="stat-card">
+          <span>Availability</span>
+          <strong>{{ productAvailabilityPercent }}%</strong>
+          <small>{{ activeProducts }} available, {{ unavailableProducts }} unavailable</small>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <section class="panel">
+          <h2>Monthly Revenue</h2>
+          <p class="muted">Delivered orders, last six months (MAD).</p>
+          <div class="revenue-chart">
+            <div class="bar-column" *ngFor="let month of monthlyRevenueStats">
+              <small>{{ month.revenue | number:'1.0-0' }}</small>
+              <div class="bar-track">
+                <div class="bar" [style.height.%]="month.barHeight"></div>
+              </div>
+              <small>{{ month.label }}</small>
+            </div>
           </div>
+        </section>
 
-          <div class="form-group">
-            <label for="category">Category *</label>
+        <section class="panel">
+          <h2>Order Distribution</h2>
+          <p class="muted">Orders by current status.</p>
+          <div class="donut-layout">
+            <div class="donut" [style.background]="orderStatusGradient">
+              <div class="donut-center">
+                <strong>{{ totalOrders }}</strong>
+                <small>Orders</small>
+              </div>
+            </div>
+            <ul class="legend">
+              <li *ngFor="let segment of orderStatusSegments">
+                <span class="dot" [style.background]="segment.color"></span>
+                {{ segment.name }}
+                <strong>{{ segment.count }}</strong>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
 
-            <select id="category"
-                    name="categoryId"
-                    [(ngModel)]="productForm.categoryId"
-                    required>
+      <section class="panel">
+        <h2>Sales History</h2>
+        <p class="muted" *ngIf="orders.length === 0">Your sales will appear here once customers order.</p>
+        <div class="table-wrapper" *ngIf="orders.length > 0">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Date</th><th>Buyer</th><th>Amount</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of recentOrders">
+                <td>#{{ order.orderId }}</td>
+                <td>{{ order.orderDate | date:'mediumDate' }}</td>
+                <td>{{ order.buyerName }}</td>
+                <td>{{ order.totalAmount | number:'1.2-2' }} MAD</td>
+                <td><span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </ng-container>
 
-              <option [ngValue]="null" disabled>
-                Select category
-              </option>
+    <!-- ========== NOTIFICATIONS ========== -->
+    <ng-container *ngIf="activeTab === 'notifications' && !ordersLoading && !orderErrorMessage">
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>{{ notificationCount }} awaiting attention</h2>
+        </div>
+        <p class="muted" *ngIf="notifications.length === 0">You're all caught up!</p>
+        <div class="list-row" *ngFor="let notification of notifications">
+          <div>
+            <strong>{{ notification.title }}</strong>
+            <span>{{ notification.message }}</span>
+            <small>{{ notification.date | date:'medium' }}</small>
+          </div>
+          <span class="status-badge" [ngClass]="statusClass(notification.status)">{{ notification.status }}</span>
+        </div>
+      </section>
+    </ng-container>
 
-              <option *ngFor="let category of categories"
-                      [ngValue]="category.id">
+    <!-- ========== ACCOUNT ========== -->
+    <ng-container *ngIf="activeTab === 'account'">
+      <div class="alert error-alert" *ngIf="profileError">{{ profileError }}</div>
+      <div class="panel muted-panel" *ngIf="profileLoading">Loading your profile...</div>
 
-                {{ category.name }}
+      <section class="panel" *ngIf="!profileLoading">
+        <div class="panel-heading">
+          <div class="identity">
+            <div class="avatar">{{ avatarLetter }}</div>
+            <div>
+              <h2>{{ profile.fullName || 'Seller Account' }}</h2>
+              <small>{{ profile.role || 'Seller' }} account</small>
+            </div>
+          </div>
+          <button type="button" class="secondary-btn" *ngIf="!isEditingProfile" (click)="startEditingProfile()">
+            Edit Profile
+          </button>
+        </div>
 
-              </option>
+        <dl class="profile-information" *ngIf="!isEditingProfile">
+          <div><dt>Email</dt><dd>{{ profile.email || 'Not provided' }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ profile.phone || 'Not provided' }}</dd></div>
+          <div><dt>Account ID</dt><dd>#{{ profile.id || sellerId }}</dd></div>
+          <div><dt>Member since</dt><dd>{{ profile.createdAt ? (profile.createdAt | date:'mediumDate') : '—' }}</dd></div>
+        </dl>
 
+        <form *ngIf="isEditingProfile" (ngSubmit)="saveProfile()">
+          <label class="field">
+            Full Name *
+            <input type="text" name="profileFullName" [(ngModel)]="profileForm.fullName" required />
+          </label>
+          <label class="field">
+            Email Address *
+            <input type="email" name="profileEmail" [(ngModel)]="profileForm.email" required />
+          </label>
+          <label class="field">
+            Phone Number
+            <input type="tel" name="profilePhone" [(ngModel)]="profileForm.phone" />
+          </label>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" (click)="cancelEditingProfile()">Cancel</button>
+            <button type="submit" class="primary-btn" [disabled]="profileSaving">
+              {{ profileSaving ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel panel-heading">
+        <div>
+          <h3>Password & Security</h3>
+          <small>Change your password to keep your account secure.</small>
+        </div>
+        <button type="button" class="secondary-btn" (click)="openPasswordForm()">Change Password</button>
+      </section>
+    </ng-container>
+
+    <!-- ========== HELP ========== -->
+    <div class="help-grid" *ngIf="activeTab === 'help'">
+      <article class="panel">
+        <h3>Managing Products</h3>
+        <p>Add clear descriptions, accurate prices, sizes and images. You can edit or delete any listing.</p>
+        <button type="button" class="link-btn" (click)="selectTab('products')">Go to My Products →</button>
+      </article>
+      <article class="panel">
+        <h3>Managing Orders</h3>
+        <p>Check incoming orders, review buyer details and update the status as you process them.</p>
+        <button type="button" class="link-btn" (click)="selectTab('orders')">Go to My Orders →</button>
+      </article>
+      <article class="panel">
+        <h3>Tracking Sales</h3>
+        <p>Review revenue from delivered orders, monthly trends and your sales history.</p>
+        <button type="button" class="link-btn" (click)="selectTab('sales')">View Sales →</button>
+      </article>
+      <article class="panel">
+        <h3>Your Account</h3>
+        <p>Keep your contact details up to date and change your password when needed.</p>
+        <button type="button" class="link-btn" (click)="selectTab('account')">View My Account →</button>
+      </article>
+    </div>
+
+    <footer>© 2026 ReWear. Give fashion a second life.</footer>
+  </main>
+
+  <div class="toast" role="status" *ngIf="success">{{ success }}</div>
+
+  <!-- ADD / EDIT PRODUCT MODAL -->
+  <div class="modal-overlay" *ngIf="showProductForm" (click)="closeProductForm()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="panel-heading">
+        <h2>{{ isEditMode ? 'Edit Product' : 'Add New Product' }}</h2>
+        <button type="button" class="close-btn" aria-label="Close" (click)="closeProductForm()">×</button>
+      </div>
+
+      <div class="alert error-alert" role="alert" *ngIf="formError">{{ formError }}</div>
+
+      <form (ngSubmit)="saveProduct()">
+        <label class="field">
+          Product Title *
+          <input type="text" name="title" [(ngModel)]="productForm.title" required />
+        </label>
+        <label class="field">
+          Description *
+          <textarea name="description" rows="4" [(ngModel)]="productForm.description" required></textarea>
+        </label>
+        <div class="form-row">
+          <label class="field">
+            Price (MAD) *
+            <input type="number" name="price" min="0.01" step="0.01" [(ngModel)]="productForm.price" required />
+          </label>
+          <label class="field">
+            Size *
+            <select name="size" [(ngModel)]="productForm.size" required>
+              <option value="">Select size</option>
+              <option *ngFor="let size of ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size']" [value]="size">{{ size }}</option>
             </select>
-          </div>
-
+          </label>
         </div>
-
-        <div class="form-group">
-          <label for="imageUrl">Product image URL</label>
-
-          <input id="imageUrl"
-                 type="url"
-                 name="imageUrl"
-                 [(ngModel)]="productForm.imageUrl"
-                 placeholder="https://example.com/image.jpg">
-
-          <small>Paste a link to your product image.</small>
+        <div class="form-row">
+          <label class="field">
+            Condition *
+            <select name="condition" [(ngModel)]="productForm.condition" required>
+              <option *ngFor="let condition of ['New', 'Like New', 'Good', 'Fair']" [value]="condition">{{ condition }}</option>
+            </select>
+          </label>
+          <label class="field">
+            Category *
+            <select name="categoryId" [(ngModel)]="productForm.categoryId" required>
+              <option [ngValue]="null">Select category</option>
+              <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+            </select>
+          </label>
         </div>
-
-        <div class="modal-actions">
-
-          <button type="button"
-                  class="cancel-button"
-                  (click)="closeProductForm()">
-            Cancel
+        <label class="field">
+          Image URL
+          <input type="url" name="imageUrl" placeholder="https://example.com/image.jpg" [(ngModel)]="productForm.imageUrl" />
+        </label>
+        <div class="form-actions">
+          <button type="button" class="secondary-btn" (click)="closeProductForm()">Cancel</button>
+          <button type="submit" class="primary-btn" [disabled]="saving">
+            {{ saving ? 'Saving...' : (isEditMode ? 'Update Product' : 'Add Product') }}
           </button>
-
-          <button type="submit"
-                  class="save-button"
-                  [disabled]="saving">
-
-            {{
- saving
-              ? 'Saving...'
-              : (isEditing ? 'Save Changes' : 'Add Product')
-            }}
-
-          </button>
-
         </div>
-
       </form>
-
     </div>
   </div>
 
+  <!-- CHANGE PASSWORD MODAL -->
+  <div class="modal-overlay" *ngIf="showPasswordForm" (click)="closePasswordForm()">
+    <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="panel-heading">
+        <h2>Change Password</h2>
+        <button type="button" class="close-btn" aria-label="Close" (click)="closePasswordForm()">×</button>
+      </div>
+
+      <div class="alert error-alert" role="alert" *ngIf="passwordError">{{ passwordError }}</div>
+
+      <form (ngSubmit)="changePassword()">
+        <label class="field">
+          Current Password *
+          <input type="password" name="currentPassword" autocomplete="current-password"
+                 [(ngModel)]="passwordForm.currentPassword" required />
+        </label>
+        <label class="field">
+          New Password * (at least 8 characters)
+          <input type="password" name="newPassword" autocomplete="new-password" minlength="8"
+                 [(ngModel)]="passwordForm.newPassword" required />
+        </label>
+        <label class="field">
+          Confirm New Password *
+          <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8"
+                 [(ngModel)]="passwordForm.confirmPassword" required />
+        </label>
+        <div class="form-actions">
+          <button type="button" class="secondary-btn" (click)="closePasswordForm()">Cancel</button>
+          <button type="submit" class="primary-btn" [disabled]="passwordSaving">
+            {{ passwordSaving ? 'Updating...' : 'Update Password' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>

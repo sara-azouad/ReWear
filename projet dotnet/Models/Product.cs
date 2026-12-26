@@ -1,20 +1,30 @@
-﻿namespace projet_dotnet.Models
+﻿
+using System.ComponentModel.DataAnnotations;
+
+namespace projet_dotnet.Models
 {
     public class Product
     {
         public int Id { get; set; }
 
-        public string Title { get; set; }
+        [Required]
+        public string Title { get; set; } = string.Empty;
 
-        public string Description { get; set; }
+        [Required]
+        public string Description { get; set; } = string.Empty;
 
+        [Range(0.01, 999999999)]
         public decimal Price { get; set; }
 
-        public string Size { get; set; }
+        [Required]
+        public string Size { get; set; } = string.Empty;
 
-        public string Condition { get; set; }
+        [Required]
+        public string Condition { get; set; } = string.Empty;
 
-        public string ImageUrl { get; set; }
+        // Image URL is optional
+        [Required(AllowEmptyStrings = true)]
+        public string ImageUrl { get; set; } = string.Empty;
 
         public bool IsAvailable { get; set; }
 
@@ -26,8 +36,8 @@
         public int SellerId { get; set; }
 
         // Navigation properties
-        public Category Category { get; set; }
+        public Category? Category { get; set; }
 
-        public User Seller { get; set; }
+        public User? Seller { get; set; }
     }
 }

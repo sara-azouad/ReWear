@@ -14,12 +14,13 @@ namespace projet_dotnet.Services
             _context = context;
         }
 
-        // Get all products belonging to a seller
+        // Get products belonging to a seller
         public async Task<List<Product>> GetSellerProducts(int sellerId)
         {
             return await _context.Products
-                .Include(p => p.Category)
+                .AsNoTracking()
                 .Where(p => p.SellerId == sellerId)
+                .Include(p => p.Category)
                 .ToListAsync();
         }
 
@@ -28,7 +29,9 @@ namespace projet_dotnet.Services
         {
             return await _context.Products
                 .Include(p => p.Category)
-                .FirstOrDefaultAsync(p => p.Id == id && p.SellerId == sellerId);
+                .FirstOrDefaultAsync(
+                    p => p.Id == id && p.SellerId == sellerId
+                );
         }
 
         // Add a new product
@@ -38,6 +41,7 @@ namespace projet_dotnet.Services
             product.IsAvailable = true;
 
             _context.Products.Add(product);
+
             await _context.SaveChangesAsync();
 
             return product;
@@ -46,7 +50,6 @@ namespace projet_dotnet.Services
         // Update an existing product
         public async Task<bool> UpdateProduct(Product product)
         {
-            _context.Products.Update(product);
             await _context.SaveChangesAsync();
 
             return true;
@@ -56,12 +59,17 @@ namespace projet_dotnet.Services
         public async Task<bool> DeleteProduct(int id, int sellerId)
         {
             var product = await _context.Products
-                .FirstOrDefaultAsync(p => p.Id == id && p.SellerId == sellerId);
+                .FirstOrDefaultAsync(
+                    p => p.Id == id && p.SellerId == sellerId
+                );
 
             if (product == null)
+            {
                 return false;
+            }
 
             _context.Products.Remove(product);
+
             await _context.SaveChangesAsync();
 
             return true;

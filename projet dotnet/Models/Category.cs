@@ -1,4 +1,7 @@
-﻿namespace projet_dotnet.Models
+﻿
+using System.Text.Json.Serialization;
+
+namespace projet_dotnet.Models
 {
     public class Category
     {
@@ -9,6 +12,7 @@
         public string Description { get; set; }
 
         // Navigation property
+        [JsonIgnore]
         public ICollection<Product> Products { get; set; }
     }
 }

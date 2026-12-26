@@ -1,4 +1,7 @@
-﻿namespace projet_dotnet.Models
+﻿
+using System.Text.Json.Serialization;
+
+namespace projet_dotnet.Models
 {
     public class OrderItem
     {
@@ -14,6 +17,7 @@
         public int ProductId { get; set; }
 
         // Navigation properties
+        [JsonIgnore]
         public Order Order { get; set; }
 
         public Product Product { get; set; }
