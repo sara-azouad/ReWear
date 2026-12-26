@@ -1,0 +1,102 @@
+
+<div class="checkout-page">
+
+  <header class="checkout-header">
+    <a routerLink="/buyer-dashboard" class="brand">ReWear<span>.</span></a>
+    <a routerLink="/buyer-cart" class="back-link">← Back to Cart</a>
+  </header>
+
+  <main class="checkout-container">
+
+    <div class="page-heading">
+      <h1>Checkout</h1>
+      <p>Complete your order by providing your delivery information.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+      <section class="checkout-form">
+
+        <div class="form-card">
+          <h2>Delivery Information</h2>
+          <p class="section-description">
+            Where should we deliver your order?
+          </p>
+
+          <label for="deliveryAddress">Delivery Address</label>
+
+          <textarea id="deliveryAddress"
+                    [(ngModel)]="deliveryAddress"
+                    placeholder="Enter your full delivery address..."
+                    rows="5">
+          </textarea>
+
+          <p class="error-message" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </p>
+
+          <p class="success-message" *ngIf="successMessage">
+            {{ successMessage }}
+          </p>
+
+          <button class="confirm-button"
+                  (click)="confirmOrder()"
+                  [disabled]="loading || cartItems.length === 0">
+
+            {{ loading ? 'Processing...' : 'Confirm Order' }}
+
+          </button>
+        </div>
+
+      </section>
+
+      <aside class="order-summary">
+
+        <h2>Order Summary</h2>
+
+        <div class="summary-items">
+
+          <div class="summary-item" *ngFor="let item of cartItems">
+
+            <img [src]="item.imageUrl || 'assets/no-image.png'"
+                 [alt]="item.title">
+
+            <div class="item-info">
+              <h3>{{ item.title }}</h3>
+              <p>Size: {{ item.size }}</p>
+              <p>Seller: {{ item.sellerName }}</p>
+            </div>
+
+            <strong>{{ item.price }} DH</strong>
+
+          </div>
+
+        </div>
+
+        <div class="summary-total">
+          <span>Items</span>
+          <strong>{{ cartItems.length }}</strong>
+        </div>
+
+        <div class="summary-total">
+          <span>Subtotal</span>
+          <strong>{{ total }} DH</strong>
+        </div>
+
+        <div class="summary-total">
+          <span>Delivery</span>
+          <strong>To be confirmed</strong>
+        </div>
+
+        <div class="grand-total">
+          <span>Total</span>
+          <strong>{{ total }} DH</strong>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+
+</div>

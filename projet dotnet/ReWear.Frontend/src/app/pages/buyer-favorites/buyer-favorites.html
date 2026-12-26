@@ -1,0 +1,142 @@
+
+<div class="favorites-page">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">ReWear<span>.</span></div>
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/buyer-dashboard">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a class="nav-item active" routerLink="/buyer-favorites">
+        <span>♡</span> My Favorites
+      </a>
+
+      <a class="nav-item" routerLink="/buyer-orders">
+        <span>▤</span> My Orders
+      </a>
+
+      <a class="nav-item" routerLink="/buyer-profile">
+        <span>♙</span> My Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span>♻</span>
+        <p>Every purchase gives fashion a second life.</p>
+      </div>
+
+      <a class="nav-item logout" (click)="logout()">
+        <span>↪</span> Log out
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">YOUR PERSONAL SPACE</span>
+        <h1>My Favorites ♡</h1>
+        <p>All the pieces you love, in one place.</p>
+      </div>
+
+      <button class="back-button" (click)="goBack()">
+        ← Back to shopping
+      </button>
+    </header>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="message">
+      <h3>Loading your favorites...</h3>
+    </div>
+
+    <!-- ERROR -->
+    <div *ngIf="!loading && errorMessage" class="message error">
+      <h3>{{ errorMessage }}</h3>
+      <button (click)="loadFavorites()">Try again</button>
+    </div>
+
+    <!-- EMPTY FAVORITES -->
+    <div *ngIf="!loading && !errorMessage && favorites.length === 0"
+         class="empty-favorites">
+
+      <div class="heart-icon">♡</div>
+      <h2>No favorites yet!</h2>
+      <p>Start exploring and save the products you love.</p>
+
+      <button (click)="goBack()">
+        Explore products →
+      </button>
+    </div>
+
+    <!-- FAVORITES GRID -->
+    <section class="favorites-section"
+             *ngIf="!loading && !errorMessage && favorites.length > 0">
+
+      <div class="section-heading">
+        <h2>Your saved items</h2>
+        <span>{{ favorites.length }} item(s)</span>
+      </div>
+
+      <div class="favorites-grid">
+
+        <article class="favorite-card" *ngFor="let favorite of favorites">
+
+          <div class="product-image">
+            <img [src]="favorite.imageUrl"
+                 [alt]="favorite.title">
+
+            <button class="remove-button"
+                    title="Remove from favorites"
+                    (click)="removeFavorite(favorite.id)">
+              ♥
+            </button>
+          </div>
+
+          <div class="product-info">
+            <span class="category">
+              {{ favorite.category }}
+            </span>
+
+            <h3>{{ favorite.title }}</h3>
+
+            <p>{{ favorite.description }}</p>
+
+            <div class="product-details">
+              <span>Size: {{ favorite.size }}</span>
+              <strong>{{ favorite.price }} DH</strong>
+            </div>
+
+            <p class="seller">
+              Sold by {{ favorite.sellerName }}
+            </p>
+
+            <button class="view-button"
+                    (click)="viewProduct(favorite.id)">
+              View details →
+            </button>
+
+            <button class="delete-button"
+                    (click)="removeFavorite(favorite.id)">
+              Remove from favorites
+            </button>
+          </div>
+
+        </article>
+
+      </div>
+    </section>
+
+    <footer class="footer">
+      <strong>ReWear<span>.</span></strong>
+      <p>Making fashion more meaningful, one item at a time.</p>
+    </footer>
+
+  </main>
+</div>

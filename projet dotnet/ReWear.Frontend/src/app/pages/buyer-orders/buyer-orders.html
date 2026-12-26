@@ -1,0 +1,167 @@
+
+<div class="orders-page">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">ReWear<span>.</span></div>
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/buyer-dashboard">
+        <span>⌂</span> Dashboard
+      </a>
+
+      <a class="nav-item" routerLink="/buyer-favorites">
+        <span>♡</span> My Favorites
+      </a>
+
+      <a class="nav-item active" routerLink="/buyer-orders">
+        <span>▤</span> My Orders
+      </a>
+
+      <a class="nav-item" routerLink="/buyer-profile">
+        <span>♙</span> My Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-note">
+        <span>♻</span>
+        <p>Every purchase gives fashion a second life.</p>
+      </div>
+
+      <a class="nav-item logout" (click)="logout()">
+        <span>↪</span> Log out
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">YOUR PERSONAL SPACE</span>
+        <h1>My Orders</h1>
+        <p>Track your purchases and manage your orders.</p>
+      </div>
+
+      <button class="back-button" (click)="goBack()">
+        ← Back to shopping
+      </button>
+    </header>
+
+    <!-- SUCCESS MESSAGE -->
+    <div *ngIf="successMessage" class="alert success">
+      {{ successMessage }}
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    <div *ngIf="errorMessage" class="alert error">
+      {{ errorMessage }}
+      <button (click)="loadOrders()">Try again</button>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="empty-state">
+      <h3>Loading your orders...</h3>
+    </div>
+
+    <!-- EMPTY ORDERS -->
+    <div *ngIf="!loading && !errorMessage && orders.length === 0"
+         class="empty-state">
+
+      <div class="empty-icon">▤</div>
+      <h2>No orders yet!</h2>
+      <p>Your purchases will appear here when you place an order.</p>
+
+      <button (click)="goBack()">
+        Explore products →
+      </button>
+    </div>
+
+    <!-- ORDERS LIST -->
+    <section class="orders-section"
+             *ngIf="!loading && !errorMessage && orders.length > 0">
+
+      <div class="section-heading">
+        <h2>Order history</h2>
+        <span>{{ orders.length }} order(s)</span>
+      </div>
+
+      <article class="order-card" *ngFor="let order of orders">
+
+        <!-- ORDER HEADER -->
+        <div class="order-header">
+
+          <div>
+            <span class="order-label">ORDER NUMBER</span>
+            <h3>#{{ order.id }}</h3>
+            <small>
+              {{ order.orderDate | date:'mediumDate' }}
+            </small>
+          </div>
+
+          <div class="order-status"
+               [ngClass]="order.status?.toLowerCase()">
+            {{ order.status }}
+          </div>
+
+        </div>
+
+        <!-- ORDER ITEMS -->
+        <div class="order-items">
+
+          <div class="order-item" *ngFor="let item of order.items">
+
+            <img [src]="item.imageUrl"
+                 [alt]="item.title">
+
+            <div class="item-info">
+              <h4>{{ item.title }}</h4>
+              <p>Quantity: {{ item.quantity }}</p>
+              <p>Unit price: {{ item.unitPrice }} DH</p>
+            </div>
+
+            <strong>
+              {{ item.subtotal }} DH
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- ORDER FOOTER -->
+        <div class="order-footer">
+
+          <div>
+            <span>Total amount</span>
+            <strong>{{ order.totalAmount }} DH</strong>
+          </div>
+
+          <button *ngIf="canCancel(order.status)"
+                  class="cancel-button"
+                  (click)="cancelOrder(order.id)">
+            Cancel order
+          </button>
+
+          <span *ngIf="order.status === 'Cancelled'"
+                class="cancelled-label">
+            Order cancelled
+          </span>
+
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <strong>ReWear<span>.</span></strong>
+      <p>Making fashion more meaningful, one item at a time.</p>
+    </footer>
+
+  </main>
+</div>

@@ -15,7 +15,7 @@
 
         // Navigation properties
         public User Buyer { get; set; }
-
+        public string DeliveryAddress { get; set; } = string.Empty;
         public ICollection<OrderItem> OrderItems { get; set; }
     }
 }
