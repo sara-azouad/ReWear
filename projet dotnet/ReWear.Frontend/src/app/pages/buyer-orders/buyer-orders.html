@@ -1,167 +1,95 @@
-
-<div class="orders-page">
+<div class="dashboard">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">ReWear<span>.</span></div>
-    <div class="sidebar-label">WORKSPACE</div>
+    <div class="brand">
+      <span class="brand-icon">R</span>
+      <span class="brand-text">ReWear<small>BUYER</small></span>
+    </div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item" routerLink="/buyer-dashboard">
-        <span>⌂</span> Dashboard
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-favorites">
-        <span>♡</span> My Favorites
-      </a>
-
-      <a class="nav-item active" routerLink="/buyer-orders">
-        <span>▤</span> My Orders
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-profile">
-        <span>♙</span> My Profile
+      <a class="nav-item" *ngFor="let link of navLinks"
+         [class.active]="link.path === '/buyer-orders'"
+         [routerLink]="link.path"
+         [attr.aria-label]="link.label" [title]="link.label">
+        <span class="nav-icon">{{ link.icon }}</span>
+        <span class="nav-label">{{ link.label }}</span>
+        <span class="nav-count" *ngIf="link.path === '/buyer-cart' && cartCount > 0">{{ cartCount }}</span>
       </a>
     </nav>
 
-    <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <span>♻</span>
-        <p>Every purchase gives fashion a second life.</p>
-      </div>
-
-      <a class="nav-item logout" (click)="logout()">
-        <span>↪</span> Log out
-      </a>
-    </div>
+    <button type="button" class="nav-item logout" aria-label="Log out" title="Log out" (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span class="nav-label">Log out</span>
+    </button>
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- HEADER -->
-    <header class="topbar">
+    <header class="page-header">
       <div>
-        <span class="eyebrow">YOUR PERSONAL SPACE</span>
         <h1>My Orders</h1>
         <p>Track your purchases and manage your orders.</p>
       </div>
-
-      <button class="back-button" (click)="goBack()">
-        ← Back to shopping
-      </button>
+      <a class="secondary-btn" routerLink="/buyer-dashboard">← Back to shopping</a>
     </header>
 
-    <!-- SUCCESS MESSAGE -->
-    <div *ngIf="successMessage" class="alert success">
-      {{ successMessage }}
-    </div>
-
-    <!-- ERROR MESSAGE -->
-    <div *ngIf="errorMessage" class="alert error">
+    <div class="alert error-alert" role="alert" *ngIf="errorMessage">
       {{ errorMessage }}
-      <button (click)="loadOrders()">Try again</button>
+      <button type="button" class="link-btn" *ngIf="userId" (click)="loadOrders()">Try again</button>
     </div>
+    <div class="alert error-alert" role="alert" *ngIf="actionError">{{ actionError }}</div>
 
-    <!-- LOADING -->
-    <div *ngIf="loading" class="empty-state">
-      <h3>Loading your orders...</h3>
-    </div>
+    <div class="panel empty" *ngIf="loading">Loading your orders...</div>
 
-    <!-- EMPTY ORDERS -->
-    <div *ngIf="!loading && !errorMessage && orders.length === 0"
-         class="empty-state">
-
-      <div class="empty-icon">▤</div>
-      <h2>No orders yet!</h2>
+    <div class="panel empty" *ngIf="!loading && !errorMessage && orders.length === 0">
+      <h2>No orders yet</h2>
       <p>Your purchases will appear here when you place an order.</p>
-
-      <button (click)="goBack()">
-        Explore products →
-      </button>
+      <a class="primary-btn" routerLink="/buyer-dashboard">Explore products →</a>
     </div>
 
-    <!-- ORDERS LIST -->
-    <section class="orders-section"
-             *ngIf="!loading && !errorMessage && orders.length > 0">
-
-      <div class="section-heading">
-        <h2>Order history</h2>
-        <span>{{ orders.length }} order(s)</span>
+    <ng-container *ngIf="!loading && !errorMessage && orders.length > 0">
+      <div class="toolbar">
+        <button type="button" class="chip" *ngFor="let status of statuses"
+                [class.active]="statusFilter === status" (click)="statusFilter = status">
+          {{ status }}
+        </button>
       </div>
 
-      <article class="order-card" *ngFor="let order of orders">
-
-        <!-- ORDER HEADER -->
-        <div class="order-header">
-
+      <article class="panel" *ngFor="let order of filteredOrders">
+        <div class="panel-heading order-header">
           <div>
-            <span class="order-label">ORDER NUMBER</span>
-            <h3>#{{ order.id }}</h3>
-            <small>
-              {{ order.orderDate | date:'mediumDate' }}
-            </small>
+            <h3>Order #{{ order.id }}</h3>
+            <small>{{ order.orderDate | date:'mediumDate' }}</small>
           </div>
-
-          <div class="order-status"
-               [ngClass]="order.status?.toLowerCase()">
-            {{ order.status }}
-          </div>
-
+          <span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
         </div>
 
-        <!-- ORDER ITEMS -->
-        <div class="order-items">
-
-          <div class="order-item" *ngFor="let item of order.items">
-
-            <img [src]="item.imageUrl"
-                 [alt]="item.title">
-
-            <div class="item-info">
-              <h4>{{ item.title }}</h4>
-              <p>Quantity: {{ item.quantity }}</p>
-              <p>Unit price: {{ item.unitPrice }} DH</p>
-            </div>
-
-            <strong>
-              {{ item.subtotal }} DH
-            </strong>
-
+        <div class="list-row" *ngFor="let item of order.items">
+          <div class="item-image">
+            <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.title || item.productTitle">
+            <span *ngIf="!item.imageUrl">R</span>
           </div>
-
+          <div>
+            <strong>{{ item.title || item.productTitle }}</strong>
+            <small>{{ item.quantity }} × {{ item.unitPrice | number:'1.2-2' }} MAD</small>
+          </div>
+          <span class="amount">{{ (item.subtotal ?? item.unitPrice * item.quantity) | number:'1.2-2' }} MAD</span>
         </div>
 
-        <!-- ORDER FOOTER -->
         <div class="order-footer">
-
-          <div>
-            <span>Total amount</span>
-            <strong>{{ order.totalAmount }} DH</strong>
-          </div>
-
-          <button *ngIf="canCancel(order.status)"
-                  class="cancel-button"
-                  (click)="cancelOrder(order.id)">
-            Cancel order
+          <div>Total: <strong class="price">{{ order.totalAmount | number:'1.2-2' }} MAD</strong></div>
+          <button type="button" class="danger-btn" *ngIf="canCancel(order.status)"
+                  [disabled]="cancellingId !== null" (click)="cancelOrder(order.id)">
+            {{ cancellingId === order.id ? 'Cancelling...' : 'Cancel order' }}
           </button>
-
-          <span *ngIf="order.status === 'Cancelled'"
-                class="cancelled-label">
-            Order cancelled
-          </span>
-
         </div>
-
       </article>
+    </ng-container>
 
-    </section>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-      <strong>ReWear<span>.</span></strong>
-      <p>Making fashion more meaningful, one item at a time.</p>
-    </footer>
-
+    <footer>ReWear. Making fashion more meaningful, one item at a time.</footer>
   </main>
+
+  <div class="toast" role="status" *ngIf="successMessage">✓ {{ successMessage }}</div>
 </div>

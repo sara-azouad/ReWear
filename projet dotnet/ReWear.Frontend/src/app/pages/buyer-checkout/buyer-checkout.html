@@ -1,102 +1,90 @@
+<div class="dashboard">
 
-<div class="checkout-page">
-
-  <header class="checkout-header">
-    <a routerLink="/buyer-dashboard" class="brand">ReWear<span>.</span></a>
-    <a routerLink="/buyer-cart" class="back-link">← Back to Cart</a>
-  </header>
-
-  <main class="checkout-container">
-
-    <div class="page-heading">
-      <h1>Checkout</h1>
-      <p>Complete your order by providing your delivery information.</p>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">R</span>
+      <span class="brand-text">ReWear<small>BUYER</small></span>
     </div>
 
-    <div class="checkout-layout">
+    <nav class="sidebar-nav">
+      <a class="nav-item" *ngFor="let link of navLinks"
+         [class.active]="link.path === '/buyer-cart'"
+         [routerLink]="link.path"
+         [attr.aria-label]="link.label" [title]="link.label">
+        <span class="nav-icon">{{ link.icon }}</span>
+        <span class="nav-label">{{ link.label }}</span>
+        <span class="nav-count" *ngIf="link.path === '/buyer-cart' && !orderPlaced && cartItems.length > 0">{{ cartItems.length }}</span>
+      </a>
+    </nav>
 
-      <section class="checkout-form">
+    <button type="button" class="nav-item logout" aria-label="Log out" title="Log out" (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span class="nav-label">Log out</span>
+    </button>
+  </aside>
 
-        <div class="form-card">
-          <h2>Delivery Information</h2>
-          <p class="section-description">
-            Where should we deliver your order?
-          </p>
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
 
-          <label for="deliveryAddress">Delivery Address</label>
+    <header class="page-header">
+      <div>
+        <h1>Checkout</h1>
+        <p>Complete your order with your delivery information.</p>
+      </div>
+      <a class="secondary-btn" routerLink="/buyer-cart" *ngIf="!orderPlaced">← Back to Cart</a>
+    </header>
 
-          <textarea id="deliveryAddress"
-                    [(ngModel)]="deliveryAddress"
-                    placeholder="Enter your full delivery address..."
-                    rows="5">
-          </textarea>
+    <div class="alert success-alert" role="status" *ngIf="orderPlaced">
+      ✓ Your order has been placed successfully! Taking you to your orders...
+    </div>
 
-          <p class="error-message" *ngIf="errorMessage">
-            {{ errorMessage }}
-          </p>
+    <div class="cart-layout" *ngIf="!orderPlaced && cartItems.length > 0">
 
-          <p class="success-message" *ngIf="successMessage">
-            {{ successMessage }}
-          </p>
+      <form class="panel" (ngSubmit)="confirmOrder()">
+        <h2>Delivery Information</h2>
 
-          <button class="confirm-button"
-                  (click)="confirmOrder()"
-                  [disabled]="loading || cartItems.length === 0">
+        <label class="field">
+          Delivery Address *
+          <textarea name="deliveryAddress" rows="5" autocomplete="street-address"
+                    placeholder="Street, building, city, postal code"
+                    [(ngModel)]="deliveryAddress" required></textarea>
+        </label>
 
+        <div class="alert error-alert" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-btn" [disabled]="loading">
             {{ loading ? 'Processing...' : 'Confirm Order' }}
-
           </button>
         </div>
+      </form>
 
-      </section>
-
-      <aside class="order-summary">
-
+      <aside class="panel summary">
         <h2>Order Summary</h2>
 
-        <div class="summary-items">
-
-          <div class="summary-item" *ngFor="let item of cartItems">
-
-            <img [src]="item.imageUrl || 'assets/no-image.png'"
-                 [alt]="item.title">
-
-            <div class="item-info">
-              <h3>{{ item.title }}</h3>
-              <p>Size: {{ item.size }}</p>
-              <p>Seller: {{ item.sellerName }}</p>
-            </div>
-
-            <strong>{{ item.price }} DH</strong>
-
+        <div class="summary-item" *ngFor="let item of cartItems">
+          <div class="item-image">
+            <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.title">
+            <span *ngIf="!item.imageUrl">R</span>
           </div>
-
+          <div class="item-details">
+            <strong>{{ item.title }}</strong>
+            <small>Size {{ item.size }} · {{ item.sellerName }}</small>
+            <strong class="amount">{{ item.price | number:'1.2-2' }} MAD</strong>
+          </div>
         </div>
 
-        <div class="summary-total">
-          <span>Items</span>
-          <strong>{{ cartItems.length }}</strong>
-        </div>
-
-        <div class="summary-total">
-          <span>Subtotal</span>
-          <strong>{{ total }} DH</strong>
-        </div>
-
-        <div class="summary-total">
-          <span>Delivery</span>
-          <strong>To be confirmed</strong>
-        </div>
-
-        <div class="grand-total">
-          <span>Total</span>
-          <strong>{{ total }} DH</strong>
-        </div>
-
+        <dl>
+          <div><dt>Items</dt><dd>{{ cartItems.length }}</dd></div>
+          <div><dt>Subtotal</dt><dd>{{ total | number:'1.2-2' }} MAD</dd></div>
+          <div><dt>Delivery</dt><dd>To be confirmed</dd></div>
+          <div class="total"><dt>Total before delivery</dt><dd>{{ total | number:'1.2-2' }} MAD</dd></div>
+        </dl>
       </aside>
 
     </div>
 
+    <footer>ReWear. Making fashion more meaningful, one item at a time.</footer>
   </main>
-
 </div>

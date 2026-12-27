@@ -1,8 +1,8 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
 import { ProductsService } from '../../services/products.service';
 import { BuyerCartService } from '../../services/buyer-cart.service';
 
@@ -22,39 +22,44 @@ interface Product {
 @Component({
   selector: 'app-buyer-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './buyer-dashboard.html',
   styleUrl: './buyer-dashboard.css'
 })
 export class BuyerDashboard implements OnInit {
 
+  readonly navLinks = [
+    { path: '/buyer-dashboard', label: 'Dashboard', icon: '⌂' },
+    { path: '/buyer-cart', label: 'My Cart', icon: '🛒' },
+    { path: '/buyer-favorites', label: 'My Favorites', icon: '♡' },
+    { path: '/buyer-orders', label: 'My Orders', icon: '▤' },
+    { path: '/buyer-profile', label: 'My Profile', icon: '♙' }
+  ];
+
   products: Product[] = [];
-  filteredProducts: Product[] = [];
+  categories: string[] = ['All', 'Clothing', 'Shoes', 'Bags', 'Accessories'];
 
   loading = true;
   errorMessage = '';
-
   searchTerm = '';
   selectedCategory = 'All';
+  sortBy: 'latest' | 'low' | 'high' = 'latest';
 
+  userName = 'Buyer';
   cartCount = 0;
   successMessage = '';
-
-  categories: string[] = [
-    'All',
-    'Clothing',
-    'Shoes',
-    'Bags',
-    'Accessories'
-  ];
+  private messageTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private router: Router,
     private productsService: ProductsService,
-    private cartService: BuyerCartService
+    private cartService: BuyerCartService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
+    this.userName = this.readUserName();
+    this.loadCategories();
     this.loadProducts();
     this.updateCartCount();
   }
@@ -63,59 +68,74 @@ export class BuyerDashboard implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.productsService.getAvailableProducts().subscribe({
-      next: (data: Product[]) => {
-        this.products = data;
-        this.filteredProducts = data;
+    this.productsService.getAvailableProducts()
+      .pipe(finalize(() => {
         this.loading = false;
-        this.filterProducts();
+        this.cdr.detectChanges();
+      }))
+      .subscribe({
+        next: (data: any) => {
+          // The API may send the category as text or as an object.
+          this.products = (Array.isArray(data) ? data : []).map((product: any) => ({
+            ...product,
+            category: product.category?.name ?? product.category ?? ''
+          }));
+        },
+        error: (error: unknown) => {
+          console.error('Error loading products:', error);
+          this.errorMessage = 'Unable to load products. Please try again.';
+        }
+      });
+  }
+
+  // Keeps the default list if the request fails.
+  loadCategories(): void {
+    this.productsService.getCategories().subscribe({
+      next: (data: any) => {
+        if (Array.isArray(data) && data.length > 0) {
+          this.categories = ['All', ...data.map((category: any) => category.name)];
+          this.cdr.detectChanges();
+        }
       },
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this.errorMessage = 'Unable to load products. Please try again.';
-        this.loading = false;
-      }
+      error: (error: unknown) => console.error('Error loading categories:', error)
     });
   }
 
-  filterProducts(): void {
+  get filteredProducts(): Product[] {
     const search = this.searchTerm.toLowerCase().trim();
 
-    this.filteredProducts = this.products.filter(product => {
-      const matchesSearch =
-        product.title.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search);
+    const matches = this.products.filter(product =>
+      `${product.title || ''} ${product.category}`.toLowerCase().includes(search) &&
+      (this.selectedCategory === 'All' || product.category === this.selectedCategory)
+    );
 
-      const matchesCategory =
-        this.selectedCategory === 'All' ||
-        product.category === this.selectedCategory;
+    if (this.sortBy === 'latest') {
+      return matches;
+    }
 
-      return matchesSearch && matchesCategory;
-    });
+    const direction = this.sortBy === 'low' ? 1 : -1;
+    return matches.sort((a, b) => (a.price - b.price) * direction);
   }
 
-  selectCategory(category: string): void {
-    this.selectedCategory = category;
-    this.filterProducts();
+  clearFilters(): void {
+    this.searchTerm = '';
+    this.selectedCategory = 'All';
   }
 
   addToCart(product: Product): void {
     this.cartService.addToCart(product);
     this.updateCartCount();
 
+    clearTimeout(this.messageTimer);
     this.successMessage = `${product.title} added to cart!`;
-
-    setTimeout(() => {
+    this.messageTimer = setTimeout(() => {
       this.successMessage = '';
+      this.cdr.detectChanges();
     }, 3000);
   }
 
   updateCartCount(): void {
     this.cartCount = this.cartService.getCartCount();
-  }
-
-  goToCart(): void {
-    this.router.navigate(['/buyer-cart']);
   }
 
   viewProduct(product: Product): void {
@@ -124,8 +144,15 @@ export class BuyerDashboard implements OnInit {
 
   logout(): void {
     localStorage.removeItem('user');
-    this.router.navigate(['/']).then(() => {
-      window.location.reload();
-    });
+    this.router.navigate(['/']).then(() => window.location.reload());
+  }
+
+  private readUserName(): string {
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      return user?.fullName || 'Buyer';
+    } catch {
+      return 'Buyer';
+    }
   }
 }

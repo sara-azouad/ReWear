@@ -1,142 +1,83 @@
-
-<div class="favorites-page">
+<div class="dashboard">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">ReWear<span>.</span></div>
-    <div class="sidebar-label">WORKSPACE</div>
+    <div class="brand">
+      <span class="brand-icon">R</span>
+      <span class="brand-text">ReWear<small>BUYER</small></span>
+    </div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item" routerLink="/buyer-dashboard">
-        <span>⌂</span> Dashboard
-      </a>
-
-      <a class="nav-item active" routerLink="/buyer-favorites">
-        <span>♡</span> My Favorites
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-orders">
-        <span>▤</span> My Orders
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-profile">
-        <span>♙</span> My Profile
+      <a class="nav-item" *ngFor="let link of navLinks"
+         [class.active]="link.path === '/buyer-favorites'"
+         [routerLink]="link.path"
+         [attr.aria-label]="link.label" [title]="link.label">
+        <span class="nav-icon">{{ link.icon }}</span>
+        <span class="nav-label">{{ link.label }}</span>
+        <span class="nav-count" *ngIf="link.path === '/buyer-cart' && cartCount > 0">{{ cartCount }}</span>
       </a>
     </nav>
 
-    <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <span>♻</span>
-        <p>Every purchase gives fashion a second life.</p>
-      </div>
-
-      <a class="nav-item logout" (click)="logout()">
-        <span>↪</span> Log out
-      </a>
-    </div>
+    <button type="button" class="nav-item logout" aria-label="Log out" title="Log out" (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span class="nav-label">Log out</span>
+    </button>
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <header class="topbar">
+    <header class="page-header">
       <div>
-        <span class="eyebrow">YOUR PERSONAL SPACE</span>
-        <h1>My Favorites ♡</h1>
+        <h1>My Favorites</h1>
         <p>All the pieces you love, in one place.</p>
       </div>
-
-      <button class="back-button" (click)="goBack()">
-        ← Back to shopping
-      </button>
+      <a class="secondary-btn" routerLink="/buyer-dashboard">← Back to shopping</a>
     </header>
 
-    <!-- LOADING -->
-    <div *ngIf="loading" class="message">
-      <h3>Loading your favorites...</h3>
+    <div class="panel empty" *ngIf="loading">Loading your favorites...</div>
+
+    <div class="alert error-alert" role="alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button type="button" class="link-btn" *ngIf="userId" (click)="loadFavorites()">Try again</button>
+    </div>
+    <div class="alert error-alert" role="alert" *ngIf="actionError">{{ actionError }}</div>
+
+    <div class="panel empty" *ngIf="!loading && !errorMessage && favorites.length === 0">
+      <h2>No favorites yet</h2>
+      <p>Start exploring and save the pieces you love.</p>
+      <a class="primary-btn" routerLink="/buyer-dashboard">Explore products →</a>
     </div>
 
-    <!-- ERROR -->
-    <div *ngIf="!loading && errorMessage" class="message error">
-      <h3>{{ errorMessage }}</h3>
-      <button (click)="loadFavorites()">Try again</button>
-    </div>
+    <ng-container *ngIf="!loading && !errorMessage && favorites.length > 0">
+      <small>{{ favorites.length }} saved item(s)</small>
 
-    <!-- EMPTY FAVORITES -->
-    <div *ngIf="!loading && !errorMessage && favorites.length === 0"
-         class="empty-favorites">
-
-      <div class="heart-icon">♡</div>
-      <h2>No favorites yet!</h2>
-      <p>Start exploring and save the products you love.</p>
-
-      <button (click)="goBack()">
-        Explore products →
-      </button>
-    </div>
-
-    <!-- FAVORITES GRID -->
-    <section class="favorites-section"
-             *ngIf="!loading && !errorMessage && favorites.length > 0">
-
-      <div class="section-heading">
-        <h2>Your saved items</h2>
-        <span>{{ favorites.length }} item(s)</span>
-      </div>
-
-      <div class="favorites-grid">
-
-        <article class="favorite-card" *ngFor="let favorite of favorites">
-
+      <div class="products-grid">
+        <article class="product-card" *ngFor="let favorite of favorites">
           <div class="product-image">
-            <img [src]="favorite.imageUrl"
-                 [alt]="favorite.title">
-
-            <button class="remove-button"
-                    title="Remove from favorites"
-                    (click)="removeFavorite(favorite.id)">
-              ♥
-            </button>
+            <img *ngIf="favorite.imageUrl" [src]="favorite.imageUrl" [alt]="favorite.title">
+            <div class="image-placeholder" *ngIf="!favorite.imageUrl">ReWear</div>
           </div>
 
-          <div class="product-info">
-            <span class="category">
-              {{ favorite.category }}
-            </span>
-
+          <div class="product-details">
+            <small>{{ favorite.category }} · Size {{ favorite.size }}</small>
             <h3>{{ favorite.title }}</h3>
-
             <p>{{ favorite.description }}</p>
-
-            <div class="product-details">
-              <span>Size: {{ favorite.size }}</span>
-              <strong>{{ favorite.price }} DH</strong>
+            <strong class="price">{{ favorite.price | number:'1.2-2' }} MAD</strong>
+            <small *ngIf="favorite.sellerName">Sold by {{ favorite.sellerName }}</small>
+            <div class="product-actions">
+              <button type="button" class="primary-btn" (click)="viewProduct(favorite.id)">Details</button>
+              <button type="button" class="danger-btn"
+                      [attr.aria-label]="'Remove ' + favorite.title + ' from favorites'"
+                      [disabled]="removingId !== null" (click)="removeFavorite(favorite.id)">
+                {{ removingId === favorite.id ? 'Removing...' : 'Remove' }}
+              </button>
             </div>
-
-            <p class="seller">
-              Sold by {{ favorite.sellerName }}
-            </p>
-
-            <button class="view-button"
-                    (click)="viewProduct(favorite.id)">
-              View details →
-            </button>
-
-            <button class="delete-button"
-                    (click)="removeFavorite(favorite.id)">
-              Remove from favorites
-            </button>
           </div>
-
         </article>
-
       </div>
-    </section>
+    </ng-container>
 
-    <footer class="footer">
-      <strong>ReWear<span>.</span></strong>
-      <p>Making fashion more meaningful, one item at a time.</p>
-    </footer>
-
+    <footer>ReWear. Making fashion more meaningful, one item at a time.</footer>
   </main>
 </div>

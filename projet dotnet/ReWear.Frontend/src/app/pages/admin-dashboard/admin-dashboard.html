@@ -1,211 +1,431 @@
-
 <div class="dashboard">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">ReWear<span>.</span></div>
+    <div class="brand">
+      <div class="brand-icon">R</div>
+      <div>
+        <h2>ReWear</h2>
+        <span>ADMIN PANEL</span>
+      </div>
+    </div>
 
-    <div class="sidebar-label">ADMIN WORKSPACE</div>
+    <div class="nav-label">MENU</div>
 
-    <nav class="sidebar-nav">
-      <a class="nav-item active">
-        <span>⌂</span> Dashboard
-      </a>
-
-      <a class="nav-item">
-        <span>♙</span> Users
-      </a>
-
-      <a class="nav-item">
-        <span>▤</span> Products
-      </a>
-
-      <a class="nav-item">
-        <span>♧</span> Orders
-      </a>
-
-      <a class="nav-item">
-        <span>⚑</span> Reports
-      </a>
-
-      <a class="nav-item">
-        <span>▧</span> Categories
-      </a>
+    <nav>
+      <button *ngFor="let tab of tabs"
+              class="nav-item"
+              [class.active]="activeTab === tab.id"
+              (click)="selectTab(tab.id)">
+        <span class="nav-icon">{{ tab.icon }}</span>
+        <span>{{ tab.label }}</span>
+      </button>
     </nav>
 
     <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <span>♻</span>
-        <p>Keeping ReWear a trusted place for sustainable fashion.</p>
+      <div class="admin-mini">
+        <div class="avatar">A</div>
+        <div>
+          <strong>{{ userName }}</strong>
+          <small>Administrator</small>
+        </div>
       </div>
-
-      <a class="nav-item logout" (click)="logout()">
-        <span>↪</span> Log out
-      </a>
+      <button class="logout-btn" (click)="logout()">↪ Log out</button>
     </div>
   </aside>
 
-  <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- TOP BAR -->
     <header class="topbar">
-      <div class="page-heading">
-        <span class="eyebrow">ADMINISTRATION</span>
-        <h1>Welcome to your workspace.</h1>
-        <p>Manage your marketplace and keep everything running smoothly.</p>
+      <div>
+        <h1>{{ currentTab.label }}</h1>
+        <p>{{ currentTab.subtitle }}</p>
       </div>
 
-      <div class="topbar-right">
-        <button class="icon-button" aria-label="Notifications">♧</button>
-
-        <div class="profile">
-          <div class="avatar">A</div>
-          <div>
-            <strong>Administrator</strong>
-            <small>Admin account</small>
-          </div>
-        </div>
+      <div class="topbar-actions">
+        <button class="secondary-btn" (click)="refresh()">↻ Refresh</button>
+        <div class="profile-avatar">A</div>
       </div>
     </header>
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-tag">THE REWEAR CONTROL CENTER</span>
+    <div class="alert error-alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button (click)="errorMessage = ''">×</button>
+    </div>
 
-        <h2>Better fashion.<br><em>Better management.</em></h2>
+    <div class="alert success-alert" *ngIf="successMessage">
+      {{ successMessage }}
+      <button (click)="successMessage = ''">×</button>
+    </div>
 
-        <p>
-          Oversee your marketplace, manage users and products,
-          and help build a more sustainable fashion community.
-        </p>
-      </div>
+    <div class="loading" *ngIf="loading">Loading dashboard...</div>
 
-      <div class="hero-decoration">
-        <div class="hero-circle">
-          <span>RE</span>
-          <strong>WEAR</strong>
-          <small>ADMINISTRATION</small>
+    <ng-container *ngIf="dashboard">
+
+      <section class="stats-grid">
+        <div class="stat-card" *ngFor="let stat of stats">
+          <span>{{ stat.label }}</span>
+          <strong>{{ stat.value }}</strong>
+          <small>{{ stat.note }}</small>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- STATISTICS -->
-    <section class="content-section">
+      <!-- OVERVIEW -->
+      <ng-container *ngIf="activeTab === 'overview'">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Recent Orders</h2>
+              <p>Latest marketplace activity</p>
+            </div>
+            <button class="text-btn" (click)="selectTab('orders')">View all</button>
+          </div>
 
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">MARKETPLACE OVERVIEW</span>
-          <h2>Platform statistics</h2>
-          <p>A general overview of your marketplace activity.</p>
-        </div>
-      </div>
+          <div class="empty" *ngIf="!dashboard.recentOrders?.length">
+            <span>♧</span>
+            <h3>No orders yet</h3>
+            <p>Orders will appear here when buyers make purchases.</p>
+          </div>
 
-      <div class="stats-grid">
+          <div class="table-wrapper" *ngIf="dashboard.recentOrders?.length">
+            <table>
+              <thead>
+                <tr><th>Order</th><th>Buyer</th><th>Date</th><th>Total</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let order of dashboard.recentOrders">
+                  <td>#{{ order.id }}</td>
+                  <td>{{ order.buyerName }}</td>
+                  <td>{{ order.orderDate | date:'mediumDate' }}</td>
+                  <td>{{ order.totalAmount | number:'1.2-2' }} MAD</td>
+                  <td><span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-        <div class="stat-card">
-          <div class="stat-icon">♙</div>
-          <span>Total users</span>
-          <h3>—</h3>
-          <small>Registered accounts</small>
-        </div>
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Recent Reports</h2>
+              <p>Reports submitted by users</p>
+            </div>
+            <button class="text-btn" (click)="selectTab('reports')">View all</button>
+          </div>
 
-        <div class="stat-card">
-          <div class="stat-icon">▤</div>
-          <span>Total products</span>
-          <h3>—</h3>
-          <small>Listed products</small>
-        </div>
+          <div class="empty" *ngIf="!dashboard.recentReports?.length">
+            <span>⚑</span>
+            <h3>No reports yet</h3>
+            <p>Submitted reports will appear here.</p>
+          </div>
 
-        <div class="stat-card">
-          <div class="stat-icon">♧</div>
-          <span>Total orders</span>
-          <h3>—</h3>
-          <small>Marketplace orders</small>
-        </div>
+          <div class="table-wrapper" *ngIf="dashboard.recentReports?.length">
+            <table>
+              <thead>
+                <tr><th>Report</th><th>Reason</th><th>Reporter</th><th>Date</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let report of dashboard.recentReports">
+                  <td>#{{ report.id }}</td>
+                  <td>{{ report.reason }}</td>
+                  <td>{{ report.reporterName }}</td>
+                  <td>{{ report.createdAt | date:'mediumDate' }}</td>
+                  <td><span class="status-badge" [ngClass]="statusClass(report.status)">{{ report.status }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </ng-container>
 
-        <div class="stat-card">
-          <div class="stat-icon">⚑</div>
-          <span>Pending reports</span>
-          <h3>—</h3>
-          <small>Reports to review</small>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- MANAGEMENT -->
-    <section class="content-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">PLATFORM MANAGEMENT</span>
-          <h2>Manage your marketplace</h2>
-          <p>Access the main administration areas.</p>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-
-        <div class="stat-card">
-          <div class="stat-icon">♙</div>
-          <h3>Users</h3>
-          <small>Manage buyer, seller and admin accounts.</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">▤</div>
-          <h3>Products</h3>
-          <small>Review and manage marketplace listings.</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">⚑</div>
-          <h3>Reports</h3>
-          <small>Review reported users and products.</small>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-icon">▧</div>
-          <h3>Categories</h3>
-          <small>Organize marketplace product categories.</small>
+      <!-- USERS -->
+      <section class="panel" *ngIf="activeTab === 'users'">
+        <div class="panel-heading">
+          <div>
+            <h2>Users</h2>
+            <p>Browse all registered accounts</p>
+          </div>
         </div>
 
-      </div>
-    </section>
-
-    <!-- RECENT ACTIVITY -->
-    <section class="content-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">LATEST UPDATES</span>
-          <h2>Recent activity</h2>
-          <p>Keep track of what's happening on ReWear.</p>
+        <div class="toolbar">
+          <input [(ngModel)]="searchText" placeholder="Search by name or email...">
+          <select [(ngModel)]="userRoleFilter">
+            <option>All</option>
+            <option>Buyer</option>
+            <option>Seller</option>
+            <option>Admin</option>
+          </select>
         </div>
-      </div>
 
-      <div class="content-card">
-        <div class="empty-state">
-          <div class="empty-icon">◇</div>
-
-          <h3>No recent activity yet.</h3>
-
-          <p>
-            When users register, products are listed and orders
-            are placed, their activity will appear here.
-          </p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>User</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of filteredUsers">
+                <td><strong>{{ user.fullName }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone || '—' }}</td>
+                <td><span class="role-badge">{{ user.role }}</span></td>
+                <td>{{ user.createdAt | date:'mediumDate' }}</td>
+              </tr>
+              <tr *ngIf="!filteredUsers.length">
+                <td colspan="5" class="no-results">No users found.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-    </section>
+      <!-- PRODUCTS -->
+      <section class="panel" *ngIf="activeTab === 'products'">
+        <div class="panel-heading">
+          <div>
+            <h2>Products</h2>
+            <p>Manage marketplace listings</p>
+          </div>
+          <button class="primary-btn" (click)="openAddProduct()">+ Add product</button>
+        </div>
 
-    <!-- FOOTER -->
-    <footer class="dashboard-footer">
-      <span>ReWear<span class="footer-dot">.</span></span>
-      <p>Making fashion more meaningful, one item at a time.</p>
-    </footer>
+        <div class="toolbar">
+          <input [(ngModel)]="searchText" placeholder="Search products, sellers or categories...">
+          <select [(ngModel)]="productFilter">
+            <option>All</option>
+            <option>Available</option>
+            <option>Unavailable</option>
+          </select>
+        </div>
 
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Seller</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let product of filteredProducts">
+                <td>
+                  <strong>{{ product.title }}</strong>
+                  <small class="sub-cell">{{ product.size }} · {{ product.condition }}</small>
+                </td>
+                <td>{{ product.categoryName }}</td>
+                <td>{{ product.sellerName }}</td>
+                <td>{{ product.price | number:'1.2-2' }} MAD</td>
+                <td>
+                  <span class="status-badge" [class.status-available]="product.isAvailable"
+                        [class.status-unavailable]="!product.isAvailable">
+                    {{ product.isAvailable ? 'Available' : 'Unavailable' }}
+                  </span>
+                </td>
+                <td class="actions">
+                  <button class="icon-btn" title="Edit" (click)="openEditProduct(product)">✎</button>
+                  <button class="icon-btn" title="Activate/deactivate"
+                          (click)="toggleProductAvailability(product)">
+                    {{ product.isAvailable ? '⊘' : '✓' }}
+                  </button>
+                  <button class="icon-btn danger" title="Delete"
+                          (click)="deleteProduct(product)">
+                    ×
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="!filteredProducts.length">
+                <td colspan="6" class="no-results">No products found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="panel" *ngIf="activeTab === 'categories'">
+        <div class="panel-heading">
+          <div>
+            <h2>Categories</h2>
+            <p>Organize your marketplace products</p>
+          </div>
+          <button class="primary-btn" (click)="openAddCategory()">+ Add category</button>
+        </div>
+
+        <div class="category-grid">
+          <article class="category-card" *ngFor="let category of categories">
+            <div class="category-symbol">▧</div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description || 'No description' }}</p>
+            <span>{{ category.productCount }} products</span>
+            <div class="category-actions">
+              <button class="secondary-btn" (click)="openEditCategory(category)">Edit</button>
+              <button class="danger-btn" (click)="deleteCategory(category)">Delete</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty" *ngIf="!categories.length">
+          <h3>No categories found</h3>
+          <p>Add your first product category.</p>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="panel" *ngIf="activeTab === 'orders'">
+        <div class="panel-heading">
+          <div><h2>Recent Orders</h2><p>Order records currently available from the dashboard API</p></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Buyer</th><th>Date</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let order of dashboard.recentOrders">
+                <td>#{{ order.id }}</td>
+                <td>{{ order.buyerName }}</td>
+                <td>{{ order.orderDate | date:'medium' }}</td>
+                <td>{{ order.totalAmount | number:'1.2-2' }} MAD</td>
+                <td><span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
+              </tr>
+              <tr *ngIf="!dashboard.recentOrders?.length">
+                <td colspan="5" class="no-results">No recent orders.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="info-note">This view currently shows the five most recent orders. Full order management requires an orders API endpoint.</p>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="panel" *ngIf="activeTab === 'reports'">
+        <div class="panel-heading">
+          <div><h2>Recent Reports</h2><p>Reports currently available from the dashboard API</p></div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Report</th><th>Reason</th><th>Reporter</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let report of dashboard.recentReports">
+                <td>#{{ report.id }}</td>
+                <td>{{ report.reason }}</td>
+                <td>{{ report.reporterName }}</td>
+                <td>{{ report.createdAt | date:'medium' }}</td>
+                <td><span class="status-badge" [ngClass]="statusClass(report.status)">{{ report.status }}</span></td>
+              </tr>
+              <tr *ngIf="!dashboard.recentReports?.length">
+                <td colspan="5" class="no-results">No recent reports.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="info-note">This view currently shows the five most recent reports. Full report management requires a reports API endpoint.</p>
+      </section>
+
+    </ng-container>
   </main>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-backdrop" *ngIf="showProductForm" (click)="closeProductForm()">
+  <section class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <h2>{{ editingProductId ? 'Edit product' : 'Add product' }}</h2>
+        <p>Enter the product information below.</p>
+      </div>
+      <button class="close-btn" (click)="closeProductForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveProduct()">
+      <label>Title *</label>
+      <input name="title" [(ngModel)]="productForm.title" required>
+
+      <label>Description *</label>
+      <textarea name="description" [(ngModel)]="productForm.description" required></textarea>
+
+      <div class="form-row">
+        <div>
+          <label>Price (MAD) *</label>
+          <input type="number" name="price" [(ngModel)]="productForm.price" min="0.01" required>
+        </div>
+        <div>
+          <label>Size *</label>
+          <input name="size" [(ngModel)]="productForm.size" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label>Condition *</label>
+          <select name="condition" [(ngModel)]="productForm.condition">
+            <option>New</option>
+            <option>Like New</option>
+            <option>Good</option>
+            <option>Fair</option>
+          </select>
+        </div>
+        <div>
+          <label>Category *</label>
+          <select name="categoryId" [(ngModel)]="productForm.categoryId" required>
+            <option [ngValue]="0" disabled>Select category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <label>Seller *</label>
+      <select name="sellerId" [(ngModel)]="productForm.sellerId" required>
+        <option [ngValue]="0" disabled>Select seller</option>
+        <option *ngFor="let seller of sellers" [ngValue]="seller.id">
+          {{ seller.fullName }} — {{ seller.email }}
+        </option>
+      </select>
+
+      <label>Image URL</label>
+      <input name="imageUrl" [(ngModel)]="productForm.imageUrl" placeholder="https://...">
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" (click)="closeProductForm()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save product' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="modal-backdrop" *ngIf="showCategoryForm" (click)="closeCategoryForm()">
+  <section class="modal small-modal" (click)="$event.stopPropagation()">
+    <div class="modal-heading">
+      <div>
+        <h2>{{ editingCategoryId ? 'Edit category' : 'Add category' }}</h2>
+        <p>Enter a name and description.</p>
+      </div>
+      <button class="close-btn" (click)="closeCategoryForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveCategory()">
+      <label>Category name *</label>
+      <input name="categoryName" [(ngModel)]="categoryForm.name" required>
+
+      <label>Description</label>
+      <textarea name="categoryDescription" [(ngModel)]="categoryForm.description"></textarea>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" (click)="closeCategoryForm()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="saving">
+          {{ saving ? 'Saving...' : 'Save category' }}
+        </button>
+      </div>
+    </form>
+  </section>
 </div>

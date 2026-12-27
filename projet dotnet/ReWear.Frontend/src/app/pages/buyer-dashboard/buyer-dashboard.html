@@ -1,251 +1,104 @@
-
 <div class="dashboard">
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">ReWear<span>.</span></div>
-    <div class="sidebar-label">WORKSPACE</div>
+    <div class="brand">
+      <span class="brand-icon">R</span>
+      <span class="brand-text">ReWear<small>BUYER</small></span>
+    </div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item active" routerLink="/buyer-dashboard">
-        <span>⌂</span> Dashboard
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-cart">
-        <span>🛒</span> My Cart
-        <span class="cart-badge">{{ cartCount }}</span>
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-favorites">
-        <span>♡</span> My Favorites
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-orders">
-        <span>▤</span> My Orders
-      </a>
-
-      <a class="nav-item" routerLink="/buyer-profile">
-        <span>♙</span> My Profile
+      <a class="nav-item" *ngFor="let link of navLinks"
+         [class.active]="link.path === '/buyer-dashboard'"
+         [routerLink]="link.path"
+         [attr.aria-label]="link.label" [title]="link.label">
+        <span class="nav-icon">{{ link.icon }}</span>
+        <span class="nav-label">{{ link.label }}</span>
+        <span class="nav-count" *ngIf="link.path === '/buyer-cart' && cartCount > 0">{{ cartCount }}</span>
       </a>
     </nav>
 
-    <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <span>♻</span>
-        <p>Every purchase gives fashion a second life.</p>
-      </div>
-
-      <a class="nav-item logout" (click)="logout()">
-        <span>↪</span> Log out
-      </a>
-    </div>
+    <button type="button" class="nav-item logout" aria-label="Log out" title="Log out" (click)="logout()">
+      <span class="nav-icon">↪</span>
+      <span class="nav-label">Log out</span>
+    </button>
   </aside>
 
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="page-heading">
-        <span class="eyebrow">YOUR PERSONAL SPACE</span>
+    <header class="page-header">
+      <div>
         <h1>Discover your next favorite.</h1>
-        <p>Explore pre-loved fashion and make every choice count.</p>
+        <p>Explore pre-loved fashion and give clothes a new story.</p>
       </div>
-
-      <div class="topbar-right">
-        <button class="cart-top-button" (click)="goToCart()">
-          🛒 My Cart
-          <span>{{ cartCount }}</span>
-        </button>
-
-        <button class="icon-button" aria-label="Notifications">♧</button>
-
-        <div class="profile">
-          <div class="avatar">B</div>
-          <div>
-            <strong>Buyer</strong>
-            <small>Member</small>
-          </div>
+      <div class="header-actions">
+        <a class="primary-btn" routerLink="/buyer-cart">🛒 My Cart ({{ cartCount }})</a>
+        <div class="avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+        <div class="profile-name">
+          <strong>{{ userName }}</strong>
+          <small>Member</small>
         </div>
       </div>
     </header>
 
-    <!-- SUCCESS MESSAGE -->
-    <div class="success-message" *ngIf="successMessage">
-      ✓ {{ successMessage }}
+    <!-- SEARCH AND FILTERS -->
+    <div class="toolbar">
+      <input type="search" class="control search" aria-label="Search products"
+             placeholder="Search products..." [(ngModel)]="searchTerm">
+      <select class="control" aria-label="Sort products" [(ngModel)]="sortBy">
+        <option value="latest">Default order</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
     </div>
 
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-content">
-        <span class="hero-tag">PRE-LOVED. RE-LOVED.</span>
+    <div class="toolbar">
+      <button type="button" class="chip" *ngFor="let category of categories"
+              [class.active]="selectedCategory === category"
+              (click)="selectedCategory = category">
+        {{ category }}
+      </button>
+    </div>
 
-        <h2>Good style.<br><em>Better choices.</em></h2>
+    <div class="panel empty" *ngIf="loading">Loading products...</div>
 
-        <p>
-          Find unique pieces, rediscover timeless styles
-          and give clothes a new story.
-        </p>
+    <div class="alert error-alert" role="alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button type="button" class="link-btn" (click)="loadProducts()">Try again</button>
+    </div>
 
-        <button class="hero-button" (click)="selectCategory('All')">
-          Explore collection <span>→</span>
-        </button>
-      </div>
-
-      <div class="hero-decoration">
-        <div class="hero-circle">
-          <span>RE</span>
-          <strong>WEAR</strong>
-          <small>FASHION WITH A SECOND LIFE</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- CATEGORIES -->
-    <section class="content-section">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">FIND YOUR STYLE</span>
-          <h2>Explore categories</h2>
-          <p>A little something for every style.</p>
-        </div>
-
-        <a class="text-link" (click)="selectCategory('All')">
-          View all <span>→</span>
-        </a>
-      </div>
-
-      <div class="category-grid">
-
-        <div class="category-card" (click)="selectCategory('Clothing')">
-          <div class="category-icon">♧</div>
-          <h3>Clothing</h3>
-          <span>Discover clothing</span>
-        </div>
-
-        <div class="category-card" (click)="selectCategory('Shoes')">
-          <div class="category-icon">♧</div>
-          <h3>Shoes</h3>
-          <span>Find your pair</span>
-        </div>
-
-        <div class="category-card" (click)="selectCategory('Bags')">
-          <div class="category-icon">◇</div>
-          <h3>Bags</h3>
-          <span>Carry it differently</span>
-        </div>
-
-        <div class="category-card" (click)="selectCategory('Accessories')">
-          <div class="category-icon">✧</div>
-          <h3>Accessories</h3>
-          <span>Complete your look</span>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- LATEST PRODUCTS -->
-    <section class="content-section products-section">
-
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">HANDPICKED FOR YOU</span>
-          <h2>Latest arrivals</h2>
-          <p>Fresh finds from the ReWear community.</p>
-        </div>
-      </div>
-
-      <!-- SEARCH -->
-      <div class="product-filters">
-        <input type="text"
-               placeholder="Search products..."
-               [(ngModel)]="searchTerm"
-               (ngModelChange)="filterProducts()">
-
-        <select [(ngModel)]="selectedCategory"
-                (ngModelChange)="filterProducts()">
-
-          <option *ngFor="let category of categories" [value]="category">
-            {{ category }}
-          </option>
-        </select>
-      </div>
-
-      <!-- LOADING -->
-      <div *ngIf="loading" class="empty-products">
-        <h3>Loading products...</h3>
-      </div>
-
-      <!-- ERROR -->
-      <div *ngIf="errorMessage" class="empty-products">
-        <h3>{{ errorMessage }}</h3>
-        <button (click)="loadProducts()">Try again</button>
-      </div>
-
-      <!-- NO PRODUCTS -->
-      <div *ngIf="!loading && !errorMessage && filteredProducts.length === 0"
-           class="empty-products">
-
+    <ng-container *ngIf="!loading && !errorMessage">
+      <div class="panel empty" *ngIf="filteredProducts.length === 0">
         <h3>No products found.</h3>
-        <p>Try another search or category.</p>
+        <button type="button" class="link-btn" (click)="clearFilters()">Clear search and filters</button>
       </div>
 
-      <!-- PRODUCTS -->
-      <div class="product-grid"
-           *ngIf="!loading && !errorMessage && filteredProducts.length > 0">
-
+      <div class="products-grid" *ngIf="filteredProducts.length > 0">
         <article class="product-card" *ngFor="let product of filteredProducts">
-
           <div class="product-image">
-            <img [src]="product.imageUrl" [alt]="product.title">
-
-            <span class="product-condition">
-              {{ product.condition }}
-            </span>
+            <img *ngIf="product.imageUrl" [src]="product.imageUrl" [alt]="product.title">
+            <div class="image-placeholder" *ngIf="!product.imageUrl">ReWear</div>
+            <span class="product-tag">{{ product.condition }}</span>
           </div>
 
-          <div class="product-info">
-
-            <span class="product-category">
-              {{ product.category }}
-            </span>
-
+          <div class="product-details">
+            <small>{{ product.category }} · Size {{ product.size }}</small>
             <h3>{{ product.title }}</h3>
-
-            <p class="product-description">
-              {{ product.description }}
-            </p>
-
-            <div class="product-details">
-              <span>Size: {{ product.size }}</span>
-              <strong>{{ product.price }} DH</strong>
+            <p>{{ product.description }}</p>
+            <strong class="price">{{ product.price | number:'1.2-2' }} MAD</strong>
+            <small *ngIf="product.sellerName">Sold by {{ product.sellerName }}</small>
+            <div class="product-actions">
+              <button type="button" class="secondary-btn" (click)="viewProduct(product)">Details</button>
+              <button type="button" class="primary-btn" (click)="addToCart(product)">Add to Cart</button>
             </div>
-
-            <p class="product-seller">
-              Sold by {{ product.sellerName }}
-            </p>
-
-            <button class="view-product-button"
-                    (click)="viewProduct(product)">
-              View details →
-            </button>
-
-            <button class="add-cart-button"
-                    (click)="addToCart(product)">
-              + Add to Cart
-            </button>
-
           </div>
         </article>
-
       </div>
-    </section>
+    </ng-container>
 
-    <!-- FOOTER -->
-    <footer class="dashboard-footer">
-      <span>ReWear<span class="footer-dot">.</span></span>
-      <p>Making fashion more meaningful, one item at a time.</p>
-    </footer>
-
+    <footer>ReWear. Making fashion more meaningful, one item at a time.</footer>
   </main>
+
+  <div class="toast" role="status" *ngIf="successMessage">✓ {{ successMessage }}</div>
 </div>
