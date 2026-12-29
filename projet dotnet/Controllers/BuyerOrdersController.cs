@@ -39,6 +39,8 @@ namespace projet_dotnet.Controllers
                     {
                         productId = item.ProductId,
                         title = item.Product.Title,
+                        sellerId = item.Product.SellerId,
+                        sellerName = item.Product.Seller.FullName,
                         imageUrl = item.Product.ImageUrl,
                         quantity = item.Quantity,
                         unitPrice = item.UnitPrice,

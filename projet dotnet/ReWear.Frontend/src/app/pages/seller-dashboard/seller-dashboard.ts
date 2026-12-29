@@ -7,8 +7,10 @@ import { finalize } from 'rxjs/operators';
 
 import { ProductsService } from '../../services/products.service';
 import { OrdersService } from '../../services/orders.service';
+import { Messages } from '../messages/messages';
 
 export type Tab =
+  'messages' |
   'overview' | 'products' | 'orders' | 'sales' | 'notifications' | 'account' | 'help';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -22,7 +24,7 @@ const STATUS_COLORS: Record<string, string> = {
 @Component({
   selector: 'app-seller-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Messages],
   templateUrl: './seller-dashboard.html',
   styleUrl: './seller-dashboard.css'
 })
@@ -37,6 +39,7 @@ export class SellerDashboard implements OnInit {
     { id: 'overview', label: 'Dashboard', icon: '⌂', subtitle: 'Your shop at a glance.' },
     { id: 'products', label: 'My Products', icon: '▣', subtitle: 'The items you have listed on ReWear.' },
     { id: 'orders', label: 'My Orders', icon: '▤', subtitle: 'Manage orders placed for your products.' },
+    { id: 'messages', label: 'Messages', icon: '✉', subtitle: 'Chat with your buyers.' },
     { id: 'sales', label: 'Sales', icon: '▥', subtitle: 'Revenue and performance.' },
     { id: 'notifications', label: 'Notifications', icon: '♧', subtitle: 'Activity related to your orders.' },
     { id: 'account', label: 'My Account', icon: '♙', subtitle: 'Your profile and security.' },
@@ -54,6 +57,7 @@ export class SellerDashboard implements OnInit {
   products: any[] = [];
   categories: any[] = [];
   orders: any[] = [];
+  messageContact: any = null;   // buyer opened from an order
 
   sellerId = 0;
 
@@ -617,6 +621,11 @@ export class SellerDashboard implements OnInit {
           this.orderErrorMessage = 'Unable to load your orders.';
         }
       });
+  }
+
+  contactBuyer(order: any): void {
+    this.messageContact = { id: order.buyerId, fullName: order.buyerName };
+    this.selectTab('messages');
   }
 
   updateOrderStatus(order: any): void {

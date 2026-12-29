@@ -1,0 +1,35 @@
+<div class="actions">
+  <button type="button" class="back-button" (click)="addToCart()">Add to cart</button>
+  <button type="button" class="light-button" (click)="addFavorite()">♡ Add to favorites</button>
+  <button type="button" class="light-button" (click)="contactSeller()">✉ Contact seller</button>
+  <button type="button" class="light-button" (click)="showReportForm = !showReportForm">⚑ Report</button>
+</div>
+
+<p class="success-text" role="status" *ngIf="message">✓ {{ message }}</p>
+<p class="error-text" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+<form class="report-form" *ngIf="showReportForm" (ngSubmit)="sendReport()">
+  <label>
+    Reason
+    <select name="reason" [(ngModel)]="reportForm.reason">
+      <option *ngFor="let reason of reasons" [value]="reason">{{ reason }}</option>
+    </select>
+  </label>
+  <label>
+    Details (optional)
+    <textarea name="description" rows="3" [(ngModel)]="reportForm.description"></textarea>
+  </label>
+  <button type="submit" class="back-button" [disabled]="sendingReport">
+    {{ sendingReport ? 'Sending...' : 'Send report' }}
+  </button>
+</form>
+
+<h3>Seller reviews</h3>
+<p class="details-description" *ngIf="reviews.length === 0">No reviews yet for this seller.</p>
+<p *ngIf="reviews.length > 0">★ {{ averageRating | number:'1.1-1' }} / 5 ({{ reviews.length }})</p>
+
+<div class="review" *ngFor="let review of reviews">
+  <strong>{{ review.reviewerName }}</strong> · {{ '★'.repeat(review.rating) }}
+  <small>{{ review.createdAt | date:'mediumDate' }}</small>
+  <p *ngIf="review.comment">{{ review.comment }}</p>
+</div>

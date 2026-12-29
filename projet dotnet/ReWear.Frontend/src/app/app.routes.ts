@@ -9,6 +9,7 @@ import { SellerDashboard } from './pages/seller-dashboard/seller-dashboard';
 import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { BuyerProfile } from './pages/buyer-profile/buyer-profile';
 import { BuyerOrders } from './pages/buyer-orders/buyer-orders';
+import { BuyerMessages } from './pages/buyer-messages/buyer-messages';
 export const routes: Routes = [
 
   // BUYER
@@ -37,6 +38,10 @@ export const routes: Routes = [
   {
     path: 'buyer-cart',
     component: BuyerCart
+  },
+  {
+    path: 'buyer-messages',
+    component: BuyerMessages
   },
   // SELLER
   {

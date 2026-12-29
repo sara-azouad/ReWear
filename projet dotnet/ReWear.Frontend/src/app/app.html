@@ -68,7 +68,7 @@
 
       <div class="register-text">
         New to ReWear?
-        <a href="#">Create an account</a>
+        <a href="#" (click)="openRegister($event)">Create an account</a>
       </div>
 
       <div class="bottom-note">
@@ -81,4 +81,8 @@
 </div>
 } @else {
 <router-outlet></router-outlet>
+}
+
+@if (showRegister) {
+<app-register (closed)="closeRegister($event)"></app-register>
 }

@@ -1,0 +1,98 @@
+/* The rest of the style comes from buyer-profile.css */
+.messages-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.alert {
+  margin-bottom: 16px;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+  .contact:hover, .contact.active {
+    background: var(--mint-soft);
+  }
+
+.contact-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+  .contact-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+.unread {
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: var(--green);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  margin: 14px 0;
+  overflow-y: auto;
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+  .bubble.mine {
+    align-self: flex-end;
+    background: var(--mint-soft);
+  }
+
+  .bubble small {
+    display: block;
+    margin-top: 4px;
+  }
+
+.message-form {
+  display: flex;
+  gap: 10px;
+}
+
+  .message-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #cfd9e0;
+    border-radius: 8px;
+    color: var(--text);
+  }
+
+@media (max-width: 800px) {
+  .messages-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

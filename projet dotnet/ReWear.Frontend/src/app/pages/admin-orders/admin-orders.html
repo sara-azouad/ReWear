@@ -1,0 +1,38 @@
+<section class="panel">
+  <h2>All orders</h2>
+
+  <div class="toolbar">
+    <button type="button" class="chip" *ngFor="let status of statuses"
+            [class.active]="statusFilter === status" (click)="statusFilter = status">
+      {{ status }}
+    </button>
+  </div>
+
+  <div class="alert error-alert" role="alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button type="button" class="link-btn" (click)="loadOrders()">Reload orders</button>
+  </div>
+
+  <p class="empty" *ngIf="loading">Loading orders...</p>
+  <p class="empty" *ngIf="!loading && !errorMessage && filteredOrders.length === 0">No orders found.</p>
+
+  <div class="table-wrapper" *ngIf="!loading && filteredOrders.length > 0">
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Buyer</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of filteredOrders">
+          <td>#{{ order.id }}</td>
+          <td>{{ order.buyerName }}</td>
+          <td class="reason">
+            <div *ngFor="let item of order.items">{{ item.title }} <small>by {{ item.sellerName }}</small></div>
+          </td>
+          <td>{{ order.orderDate | date:'mediumDate' }}</td>
+          <td>{{ order.totalAmount | number:'1.2-2' }} MAD</td>
+          <td><span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

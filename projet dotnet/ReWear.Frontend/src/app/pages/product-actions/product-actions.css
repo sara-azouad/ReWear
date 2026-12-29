@@ -1,0 +1,67 @@
+/* The rest of the style comes from product-details.css */
+:host {
+  display: block;
+  margin-top: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.light-button {
+  padding: 12px 20px;
+  border: 1px solid #cdd6cf;
+  border-radius: 8px;
+  background: white;
+  color: #344f46;
+  cursor: pointer;
+}
+
+.success-text {
+  color: #344f46;
+}
+
+.error-text {
+  color: #a13d38;
+}
+
+.report-form {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  justify-items: start;
+}
+
+  .report-form label {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .report-form select, .report-form textarea {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+  }
+
+h3 {
+  margin: 30px 0 8px;
+}
+
+.review {
+  padding: 12px 0;
+  border-top: 1px solid #ddd;
+}
+
+  .review small {
+    margin-left: 8px;
+    color: #888;
+  }
+
+  .review p {
+    margin: 6px 0 0;
+    color: #777;
+  }

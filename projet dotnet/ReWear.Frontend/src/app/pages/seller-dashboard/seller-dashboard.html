@@ -164,6 +164,7 @@
           <div>
             <h3>Order #{{ order.orderId }}</h3>
             <small>{{ order.orderDate | date:'mediumDate' }} · {{ order.buyerName }} · {{ order.buyerEmail }}</small>
+            <div><small *ngIf="order.deliveryAddress">Deliver to: {{ order.deliveryAddress }}</small></div>
           </div>
           <span class="status-badge" [ngClass]="statusClass(order.status)">{{ order.status }}</span>
         </div>
@@ -182,6 +183,7 @@
 
         <div class="order-footer">
           <div>Total: <strong class="price">{{ order.totalAmount | number:'1.2-2' }} MAD</strong></div>
+          <button type="button" class="secondary-btn" (click)="contactBuyer(order)">✉ Contact buyer</button>
           <label>
             {{ updatingOrderId === order.orderId ? 'Updating...' : 'Status' }}
             <select class="control" [(ngModel)]="order.newStatus"
@@ -193,6 +195,9 @@
         </div>
       </article>
     </ng-container>
+
+    <!-- ========== MESSAGES ========== -->
+    <app-messages *ngIf="activeTab === 'messages'" [userId]="sellerId" [contact]="messageContact"></app-messages>
 
     <!-- ========== SALES ========== -->
     <ng-container *ngIf="activeTab === 'sales' && !ordersLoading && !orderErrorMessage">

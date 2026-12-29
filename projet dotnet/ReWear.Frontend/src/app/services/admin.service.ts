@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,17 +13,38 @@ export class AdminService {
 
   constructor(private http: HttpClient) { }
 
-  // Dashboard
+  // =========================
+  // DASHBOARD
+  // =========================
+
   getDashboard(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/dashboard`);
   }
 
-  // Users
+  // =========================
+  // USERS CRUD
+  // =========================
+
   getUsers(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/users`);
   }
 
-  // Products
+  addUser(user: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/users`, user);
+  }
+
+  updateUser(id: number, user: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/users/${id}`, user);
+  }
+
+  deleteUser(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/users/${id}`);
+  }
+
+  // =========================
+  // PRODUCTS CRUD
+  // =========================
+
   getProducts(): Observable<any[]> {
     return this.http.get<any[]>(`${this.productsUrl}/admin/all`);
   }
@@ -46,7 +68,10 @@ export class AdminService {
     );
   }
 
-  // Categories
+  // =========================
+  // CATEGORIES CRUD
+  // =========================
+
   getCategories(): Observable<any[]> {
     return this.http.get<any[]>(this.categoriesUrl);
   }

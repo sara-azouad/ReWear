@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using projet_dotnet.Models;
 using projet_dotnet.Services;
@@ -16,199 +15,166 @@ namespace projet_dotnet.Controllers
             _productsService = productsService;
         }
 
-        // GET: api/products/seller/1
-        [HttpGet("seller/{sellerId}")]
+        // ==========================================
+        // SELLER ROUTES
+        // ==========================================
+
+        [HttpGet("seller/{sellerId:int}")]
         public async Task<IActionResult> GetSellerProducts(int sellerId)
         {
-            if (sellerId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Invalid seller ID."
-                });
-            }
-
             var products = await _productsService.GetSellerProducts(sellerId);
-
             return Ok(products);
         }
 
-        // GET: api/products/5/seller/1
-        [HttpGet("{id}/seller/{sellerId}")]
+        [HttpGet("{id:int}/seller/{sellerId:int}")]
         public async Task<IActionResult> GetProductById(int id, int sellerId)
         {
-            if (id <= 0 || sellerId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Invalid product ID or seller ID."
-                });
-            }
-
             var product = await _productsService.GetProductById(id, sellerId);
 
             if (product == null)
-            {
-                return NotFound(new
-                {
-                    message = "Product not found."
-                });
-            }
+                return NotFound(new { message = "Product not found." });
 
             return Ok(product);
         }
 
-        // POST: api/products
         [HttpPost]
         public async Task<IActionResult> AddProduct([FromBody] Product product)
         {
-            if (!ModelState.IsValid)
-            {
-                var errors = ModelState
-                    .Where(x => x.Value != null && x.Value.Errors.Count > 0)
-                    .Select(x => new
-                    {
-                        Field = x.Key,
-                        Errors = x.Value!.Errors.Select(e =>
-                            e.ErrorMessage
-                        ).ToList()
-                    });
-
-                return BadRequest(new
-                {
-                    message = "Product validation failed.",
-                    errors
-                });
-            }
-
-            if (product.SellerId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Invalid seller ID."
-                });
-            }
-
-            if (product.CategoryId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Please select a valid category."
-                });
-            }
-
             try
             {
-                product.Id = 0;
-                product.CreatedAt = DateTime.Now;
-                product.IsAvailable = true;
-
-                var createdProduct =
-                    await _productsService.AddProduct(product);
-
-                return CreatedAtAction(
-                    nameof(GetProductById),
-                    new
-                    {
-                        id = createdProduct.Id,
-                        sellerId = createdProduct.SellerId
-                    },
-                    createdProduct
-                );
+                var created = await _productsService.AddProduct(product);
+                return Ok(created);
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error adding product: " + ex);
-
-                return StatusCode(500, new
-                {
-                    message = "An error occurred while adding the product.",
-                    details = ex.InnerException?.Message ?? ex.Message
-                });
+                return BadRequest(new { message = ex.Message });
             }
         }
 
-        // PUT: api/products
         [HttpPut]
         public async Task<IActionResult> UpdateProduct([FromBody] Product product)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                return BadRequest(new
-                {
-                    message = "Product validation failed.",
-                    errors = ModelState
-                        .Where(x => x.Value != null && x.Value.Errors.Count > 0)
-                        .Select(x => new
-                        {
-                            Field = x.Key,
-                            Errors = x.Value!.Errors.Select(e =>
-                                e.ErrorMessage
-                            ).ToList()
-                        })
-                });
-            }
+                bool updated = await _productsService.UpdateProduct(product);
 
-            if (product.Id <= 0 || product.SellerId <= 0)
+                if (!updated)
+                    return NotFound(new { message = "Product not found." });
+
+                return Ok(new { message = "Product updated successfully." });
+            }
+            catch (Exception ex)
             {
-                return BadRequest(new
-                {
-                    message = "Invalid product ID or seller ID."
-                });
+                return BadRequest(new { message = ex.Message });
             }
-
-            var existingProduct = await _productsService.GetProductById(
-                product.Id,
-                product.SellerId
-            );
-
-            if (existingProduct == null)
-            {
-                return NotFound(new
-                {
-                    message = "Product not found."
-                });
-            }
-
-            existingProduct.Title = product.Title;
-            existingProduct.Description = product.Description;
-            existingProduct.Price = product.Price;
-            existingProduct.Size = product.Size;
-            existingProduct.Condition = product.Condition;
-            existingProduct.ImageUrl = product.ImageUrl;
-            existingProduct.CategoryId = product.CategoryId;
-
-            await _productsService.UpdateProduct(existingProduct);
-
-            return Ok(existingProduct);
         }
 
-        // DELETE: api/products/5/seller/1
-        [HttpDelete("{id}/seller/{sellerId}")]
+        [HttpDelete("{id:int}/seller/{sellerId:int}")]
         public async Task<IActionResult> DeleteProduct(int id, int sellerId)
         {
-            if (id <= 0 || sellerId <= 0)
+            try
             {
-                return BadRequest(new
-                {
-                    message = "Invalid product ID or seller ID."
-                });
+                bool deleted = await _productsService.DeleteProduct(id, sellerId);
+
+                if (!deleted)
+                    return NotFound(new { message = "Product not found." });
+
+                return Ok(new { message = "Product deleted successfully." });
             }
-
-            var deleted = await _productsService.DeleteProduct(id, sellerId);
-
-            if (!deleted)
+            catch (InvalidOperationException ex)
             {
-                return NotFound(new
-                {
-                    message = "Product not found."
-                });
+                return BadRequest(new { message = ex.Message });
             }
-
-            return Ok(new
-            {
-                message = "Product deleted successfully."
-            });
         }
+
+        // ==========================================
+        // ADMIN ROUTES
+        // ==========================================
+
+        [HttpGet("admin/all")]
+        public async Task<IActionResult> GetAllProductsForAdmin()
+        {
+            return Ok(await _productsService.GetAllProductsForAdmin());
+        }
+
+        [HttpGet("admin/{id:int}")]
+        public async Task<IActionResult> GetAdminProductById(int id)
+        {
+            var product = await _productsService.GetAdminProductById(id);
+
+            if (product == null)
+                return NotFound(new { message = "Product not found." });
+
+            return Ok(product);
+        }
+
+        [HttpPost("admin")]
+        public async Task<IActionResult> AddAdminProduct([FromBody] Product product)
+        {
+            try
+            {
+                var created = await _productsService.AddAdminProduct(product);
+                return Ok(created);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPut("admin/{id:int}")]
+        public async Task<IActionResult> UpdateAdminProduct(
+            int id, [FromBody] Product product)
+        {
+            try
+            {
+                var updated = await _productsService.UpdateAdminProduct(id, product);
+
+                if (updated == null)
+                    return NotFound(new { message = "Product not found." });
+
+                return Ok(updated);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpDelete("admin/{id:int}")]
+        public async Task<IActionResult> DeleteAdminProduct(int id)
+        {
+            try
+            {
+                bool deleted = await _productsService.DeleteAdminProduct(id);
+
+                if (!deleted)
+                    return NotFound(new { message = "Product not found." });
+
+                return Ok(new { message = "Product deleted successfully." });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpPatch("admin/{id:int}/availability")]
+        public async Task<IActionResult> UpdateAvailability(
+            int id, [FromBody] ProductAvailabilityRequest request)
+        {
+            bool updated = await _productsService.UpdateAdminProductAvailability(
+                id, request.IsAvailable);
+
+            if (!updated)
+                return NotFound(new { message = "Product not found." });
+
+            return Ok(new { message = "Product availability updated." });
+        }
+    }
+
+    public class ProductAvailabilityRequest
+    {
+        public bool IsAvailable { get; set; }
     }
 }

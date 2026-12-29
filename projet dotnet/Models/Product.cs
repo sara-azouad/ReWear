@@ -26,7 +26,7 @@ namespace projet_dotnet.Models
         [Required(AllowEmptyStrings = true)]
         public string ImageUrl { get; set; } = string.Empty;
 
-        public bool IsAvailable { get; set; }
+        public bool IsAvailable { get; set; } = true;
 
         public DateTime CreatedAt { get; set; }
 

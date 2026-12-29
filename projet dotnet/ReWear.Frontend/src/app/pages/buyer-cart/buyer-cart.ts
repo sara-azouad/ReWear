@@ -20,6 +20,7 @@ export class BuyerCart implements OnInit {
     { path: '/buyer-cart', label: 'My Cart', icon: '🛒' },
     { path: '/buyer-favorites', label: 'My Favorites', icon: '♡' },
     { path: '/buyer-orders', label: 'My Orders', icon: '▤' },
+    { path: '/buyer-messages', label: 'My Messages', icon: '✉' },
     { path: '/buyer-profile', label: 'My Profile', icon: '♙' }
   ];
 

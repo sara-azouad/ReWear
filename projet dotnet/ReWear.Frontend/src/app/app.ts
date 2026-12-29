@@ -1,13 +1,14 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { Router, RouterOutlet } from '@angular/router';
+import { Register } from './pages/register/register';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, FormsModule, HttpClientModule],
+  imports: [RouterOutlet, FormsModule, HttpClientModule, Register],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -16,6 +17,8 @@ export class App {
   email = '';
   password = '';
   message = '';
+  showRegister = false;
+  private cdr = inject(ChangeDetectorRef);
   isLoggedIn = false;
 
   constructor(
@@ -42,6 +45,17 @@ export class App {
         this.isLoggedIn = false;
       }
     }
+  }
+
+  openRegister(event: Event) {
+    event.preventDefault();
+    this.message = '';
+    this.showRegister = true;
+  }
+
+  closeRegister(message: string) {
+    this.showRegister = false;
+    this.message = message;
   }
 
   login() {
@@ -81,11 +95,15 @@ export class App {
           this.message = 'Unknown user role.';
         }
 
+        // Refresh the view once the request has finished.
+        this.cdr.detectChanges();
+
       },
 
       error: (error) => {
         this.message =
           error.error?.message || 'Login failed. Please try again.';
+        this.cdr.detectChanges();
       }
 
     });

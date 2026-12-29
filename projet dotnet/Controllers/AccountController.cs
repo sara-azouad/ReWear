@@ -169,6 +169,7 @@ namespace projet_dotnet.Controllers
         public string? Phone { get; set; }
     }
 
+
     public class ChangePasswordRequest
     {
         public string CurrentPassword { get; set; } = string.Empty;

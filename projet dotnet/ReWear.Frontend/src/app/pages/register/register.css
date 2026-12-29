@@ -1,0 +1,33 @@
+/* The rest of the style comes from app.css (login page) */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.login-card input[type="text"],
+.login-card input[type="tel"] {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #e4e1da;
+  border-radius: 7px;
+  background: white;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.subtitle {
+  margin-bottom: 18px;
+}
+
+.login-card button {
+  margin-top: 14px;
+}
+
+.error-text {
+  margin: 0;
+  color: #a13d38;
+  font-size: 13px;
+}

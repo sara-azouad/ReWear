@@ -90,6 +90,9 @@
             <small *ngIf="product.sellerName">Sold by {{ product.sellerName }}</small>
             <div class="product-actions">
               <button type="button" class="secondary-btn" (click)="viewProduct(product)">Details</button>
+              <button type="button" class="secondary-btn" title="Add to favorites"
+                      [attr.aria-label]="'Add ' + product.title + ' to favorites'"
+                      (click)="addToFavorites(product)">♡</button>
               <button type="button" class="primary-btn" (click)="addToCart(product)">Add to Cart</button>
             </div>
           </div>

@@ -7,10 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddControllersWithViews();
-
 // Register Services
 builder.Services.AddScoped<ProductsService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<AdminService>();
+builder.Services.AddScoped<PasswordService>();
 
 // Configure CORS for Angular
 builder.Services.AddCors(options =>

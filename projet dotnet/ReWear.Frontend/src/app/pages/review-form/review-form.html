@@ -1,0 +1,25 @@
+<div class="alert success-alert" role="status" *ngIf="message">{{ message }}</div>
+
+<button type="button" class="secondary-btn" *ngIf="!showForm && !message" (click)="showForm = true">
+  ★ Rate {{ sellerName }}
+</button>
+
+<form *ngIf="showForm && !message" (ngSubmit)="save()">
+  <label class="field">
+    Your rating for {{ sellerName }}
+    <select name="rating" [(ngModel)]="form.rating">
+      <option *ngFor="let rating of [5, 4, 3, 2, 1]" [ngValue]="rating">{{ '★'.repeat(rating) }}</option>
+    </select>
+  </label>
+  <label class="field">
+    Comment
+    <textarea name="comment" rows="3" [(ngModel)]="form.comment"></textarea>
+  </label>
+
+  <div class="alert error-alert" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-btn" (click)="showForm = false">Cancel</button>
+    <button type="submit" class="primary-btn" [disabled]="saving">{{ saving ? 'Sending...' : 'Send review' }}</button>
+  </div>
+</form>

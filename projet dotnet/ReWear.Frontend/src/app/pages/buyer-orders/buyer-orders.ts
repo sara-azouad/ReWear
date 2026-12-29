@@ -4,11 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
 import { BuyerOrdersService } from '../../services/buyer-orders.service';
 import { BuyerCartService } from '../../services/buyer-cart.service';
+import { ReviewForm } from '../review-form/review-form';
 
 @Component({
   selector: 'app-buyer-orders',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ReviewForm],
   templateUrl: './buyer-orders.html',
   styleUrl: './buyer-orders.css'
 })
@@ -19,6 +20,7 @@ export class BuyerOrders implements OnInit {
     { path: '/buyer-cart', label: 'My Cart', icon: '🛒' },
     { path: '/buyer-favorites', label: 'My Favorites', icon: '♡' },
     { path: '/buyer-orders', label: 'My Orders', icon: '▤' },
+    { path: '/buyer-messages', label: 'My Messages', icon: '✉' },
     { path: '/buyer-profile', label: 'My Profile', icon: '♙' }
   ];
 

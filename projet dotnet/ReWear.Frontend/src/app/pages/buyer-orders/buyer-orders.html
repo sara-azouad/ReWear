@@ -85,6 +85,8 @@
             {{ cancellingId === order.id ? 'Cancelling...' : 'Cancel order' }}
           </button>
         </div>
+        <app-review-form *ngIf="order.status === 'Delivered' && order.items?.length" [userId]="userId"
+                         [sellerId]="order.items[0].sellerId" [sellerName]="order.items[0].sellerName"></app-review-form>
       </article>
     </ng-container>
 

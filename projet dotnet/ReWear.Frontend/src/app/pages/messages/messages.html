@@ -1,0 +1,52 @@
+<div class="alert error-alert" role="alert" *ngIf="errorMessage">
+  {{ errorMessage }}
+  <button type="button" class="link-btn" (click)="refresh()">Try again</button>
+</div>
+
+<div class="messages-layout">
+
+  <!-- CONTACTS -->
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Conversations</h2>
+      <button type="button" class="link-btn" (click)="refresh()">↻ Refresh</button>
+    </div>
+
+    <p class="muted" *ngIf="loading">Loading your conversations...</p>
+    <p class="muted" *ngIf="!loading && contacts.length === 0">No conversations yet.</p>
+
+    <button type="button" class="contact" *ngFor="let item of contacts"
+            [class.active]="contact?.id === item.id" (click)="openConversation(item)">
+      <span class="contact-text">
+        <strong>{{ item.fullName }}</strong>
+        <small>{{ item.lastMessage }}</small>
+      </span>
+      <span class="unread" *ngIf="item.unreadCount > 0">{{ item.unreadCount }}</span>
+    </button>
+  </section>
+
+  <!-- CONVERSATION -->
+  <section class="panel">
+    <p class="empty" *ngIf="!contact">Select a conversation to read your messages.</p>
+
+    <ng-container *ngIf="contact">
+      <h2>{{ contact.fullName }}</h2>
+
+      <div class="conversation">
+        <p class="muted" *ngIf="messages.length === 0">No messages yet. Say hello!</p>
+        <div class="bubble" *ngFor="let message of messages" [class.mine]="message.senderId === userId">
+          {{ message.content }}
+          <small>{{ message.sentAt | date:'short' }}</small>
+        </div>
+      </div>
+
+      <form class="message-form" (ngSubmit)="send()">
+        <input type="text" name="newMessage" aria-label="Your message" autocomplete="off"
+               placeholder="Write a message..." [(ngModel)]="newMessage">
+        <button type="submit" class="primary-btn" [disabled]="sending || !newMessage.trim()">
+          {{ sending ? 'Sending...' : 'Send' }}
+        </button>
+      </form>
+    </ng-container>
+  </section>
+</div>

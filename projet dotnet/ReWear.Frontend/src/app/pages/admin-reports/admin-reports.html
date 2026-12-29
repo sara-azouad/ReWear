@@ -1,0 +1,41 @@
+<section class="panel">
+  <h2>All reports</h2>
+  <p class="muted">To hide or delete a reported listing, use the Products tab.</p>
+
+  <div class="alert error-alert" role="alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button type="button" class="link-btn" (click)="loadReports()">Reload reports</button>
+  </div>
+
+  <p class="empty" *ngIf="loading">Loading reports...</p>
+  <p class="empty" *ngIf="!loading && !errorMessage && reports.length === 0">No reports yet.</p>
+
+  <div class="table-wrapper" *ngIf="!loading && reports.length > 0">
+    <table>
+      <thead>
+        <tr><th>Report</th><th>Reason</th><th>Product</th><th>Seller</th><th>Reported by</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let report of reports">
+          <td>#{{ report.id }}</td>
+          <td class="reason">
+            <strong>{{ report.reason }}</strong>
+            <div><small>{{ report.description }}</small></div>
+          </td>
+          <td>{{ report.productTitle || '—' }}</td>
+          <td>{{ report.reportedUserName || '—' }}</td>
+          <td>{{ report.reporterName }}</td>
+          <td><span class="status-badge" [ngClass]="statusClass(report.status)">{{ report.status }}</span></td>
+          <td class="actions">
+            <ng-container *ngIf="report.status === 'Pending'">
+              <button type="button" class="secondary-btn" [disabled]="updatingId !== null"
+                      (click)="updateStatus(report, 'Resolved')">Resolve</button>
+              <button type="button" class="danger-btn" [disabled]="updatingId !== null"
+                      (click)="updateStatus(report, 'Rejected')">Reject</button>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,13 +1,14 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductsService } from '../../services/products.service';
+import { ProductActions } from '../product-actions/product-actions';
 
 @Component({
   selector: 'app-product-details',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ProductActions],
   templateUrl: './product-details.html',
   styleUrl: './product-details.css'
 })
@@ -16,6 +17,7 @@ export class ProductDetails implements OnInit {
   product: any = null;
   loading = true;
   errorMessage = '';
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(
     private route: ActivatedRoute,
@@ -41,11 +43,13 @@ export class ProductDetails implements OnInit {
         }
 
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error(error);
         this.errorMessage = 'Unable to load product details.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }

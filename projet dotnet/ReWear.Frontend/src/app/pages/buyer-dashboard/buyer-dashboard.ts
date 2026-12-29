@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { ProductsService } from '../../services/products.service';
 import { BuyerCartService } from '../../services/buyer-cart.service';
+import { BuyerFavoritesService } from '../../services/buyer-favorites.service';
 
 interface Product {
   id: number;
@@ -33,6 +34,7 @@ export class BuyerDashboard implements OnInit {
     { path: '/buyer-cart', label: 'My Cart', icon: '🛒' },
     { path: '/buyer-favorites', label: 'My Favorites', icon: '♡' },
     { path: '/buyer-orders', label: 'My Orders', icon: '▤' },
+    { path: '/buyer-messages', label: 'My Messages', icon: '✉' },
     { path: '/buyer-profile', label: 'My Profile', icon: '♙' }
   ];
 
@@ -54,6 +56,7 @@ export class BuyerDashboard implements OnInit {
     private router: Router,
     private productsService: ProductsService,
     private cartService: BuyerCartService,
+    private favoritesService: BuyerFavoritesService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -128,6 +131,26 @@ export class BuyerDashboard implements OnInit {
 
     clearTimeout(this.messageTimer);
     this.successMessage = `${product.title} added to cart!`;
+    this.messageTimer = setTimeout(() => {
+      this.successMessage = '';
+      this.cdr.detectChanges();
+    }, 3000);
+  }
+
+  addToFavorites(product: Product): void {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    this.favoritesService.addFavorite(user.userId, product.id).subscribe({
+      next: () => this.showMessage(`${product.title} added to favorites!`),
+      error: (error: any) =>
+        this.showMessage(error.error?.message || 'Unable to add this favorite.')
+    });
+  }
+
+  private showMessage(message: string): void {
+    clearTimeout(this.messageTimer);
+    this.successMessage = message;
+    this.cdr.detectChanges();
     this.messageTimer = setTimeout(() => {
       this.successMessage = '';
       this.cdr.detectChanges();

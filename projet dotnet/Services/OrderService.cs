@@ -40,6 +40,8 @@ namespace projet_dotnet.Services
 
                     BuyerName = o.Buyer.FullName,
                     BuyerEmail = o.Buyer.Email,
+                    BuyerId = o.BuyerId,
+                    DeliveryAddress = o.DeliveryAddress,
 
                     TotalAmount = sellerItems.Sum(
                         oi => oi.Quantity * oi.UnitPrice),
@@ -109,6 +111,10 @@ namespace projet_dotnet.Services
         public string BuyerName { get; set; }
 
         public string BuyerEmail { get; set; }
+
+        public int BuyerId { get; set; }
+
+        public string DeliveryAddress { get; set; }
 
         public decimal TotalAmount { get; set; }
 

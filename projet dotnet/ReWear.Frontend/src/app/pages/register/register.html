@@ -1,0 +1,72 @@
+<div class="login-container">
+  <div class="login-left">
+    <div class="brand">
+      ReWear<span>.</span>
+    </div>
+
+    <div class="hero-content">
+      <span class="tagline">PRE-LOVED. RE-LOVED.</span>
+
+      <h1>
+        Join the<br>
+        <em>second-hand</em><br>
+        movement.
+      </h1>
+
+      <p>Discover unique pieces. Give fashion a second life.</p>
+    </div>
+
+    <div class="hero-footer">
+      A more sustainable way to dress.
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="mobile-brand">ReWear<span>.</span></div>
+
+      <span class="welcome-label">NEW HERE?</span>
+      <h2>Create your account</h2>
+      <p class="subtitle">
+        Join ReWear and start shopping pre-loved fashion.
+      </p>
+
+      <form (ngSubmit)="register()">
+
+        <label for="registerName">Full name</label>
+        <input type="text" id="registerName" name="fullName" autocomplete="name"
+               placeholder="Your full name" [(ngModel)]="form.fullName" required>
+
+        <label for="registerEmail">Email address</label>
+        <input type="email" id="registerEmail" name="email" autocomplete="email"
+               placeholder="name@example.com" [(ngModel)]="form.email" required>
+
+        <label for="registerPhone">Phone number (optional)</label>
+        <input type="tel" id="registerPhone" name="phone" autocomplete="tel"
+               placeholder="06 00 00 00 00" [(ngModel)]="form.phone">
+
+        <label for="registerPassword">Password</label>
+        <input type="password" id="registerPassword" name="password" autocomplete="new-password"
+               placeholder="At least 8 characters" [(ngModel)]="form.password" required>
+
+        <label for="registerConfirm">Confirm password</label>
+        <input type="password" id="registerConfirm" name="confirmPassword" autocomplete="new-password"
+               placeholder="Repeat your password" [(ngModel)]="form.confirmPassword" required>
+
+        <p class="error-text" role="alert" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+        <button type="submit" [disabled]="saving">
+          {{ saving ? 'Creating account...' : 'Create account' }} <span>→</span>
+        </button>
+
+      </form>
+
+      <div class="register-text">
+        Already have an account?
+        <a href="#" (click)="goToLogin($event)">Sign in</a>
+      </div>
+
+    </div>
+  </div>
+</div>
